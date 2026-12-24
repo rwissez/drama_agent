@@ -1,0 +1,13 @@
+__pycache__/
+*.py[co]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+/project/projects/
+/project/logs/
+/project/output/
+/project/config/model_profiles.json
+/project/config/image_profiles.json
+/project/config/task_routes.json
+/环境检测报告.txt

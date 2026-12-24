@@ -1,0 +1,5 @@
+# Preserve the packaged Windows runtime and launcher bytes on checkout.
+python/** -text
+*.bat -text
+project/演示脚本.md -text
+project/docs/superpowers/plans/2026-09-18-agent-assets-jimeng-package.md -text
