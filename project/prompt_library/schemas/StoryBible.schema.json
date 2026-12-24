@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/script-agent/StoryBible.schema.json",
+  "title": "StoryBible",
+  "description": "可追溯的剧本设定与不可改变事实。每项实体/事实均附真实原文节点；所有其他顶层派生结论由 conclusion_provenance 逐项追溯。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "title", "logline", "synopsis", "tone", "themes", "classification", "world", "characters", "relationships", "locations", "props", "immutable_facts", "art_direction_options", "selected_art_direction_id", "knowledge_pack_refs", "conclusion_provenance"],
+  "properties": {
+    "meta": {"$ref": "#/$defs/schemaMeta"},
+    "title": {"type": "string"}, "logline": {"type": "string"}, "synopsis": {"type": "string"}, "tone": {"type": "string"},
+    "themes": {"type": "array", "items": {"type": "string"}},
+    "classification": {"$ref": "#/$defs/classification"},
+    "world": {"type": "array", "description": "受控的世界事实数组；不用开放键值映射，以便每项均可追溯。", "items": {"$ref": "#/$defs/worldFact"}},
+    "characters": {"type": "array", "items": {"$ref": "#/$defs/character"}},
+    "relationships": {"type": "array", "items": {"$ref": "#/$defs/relationship"}},
+    "locations": {"type": "array", "items": {"$ref": "#/$defs/location"}},
+    "props": {"type": "array", "items": {"$ref": "#/$defs/prop"}},
+    "immutable_facts": {"type": "array", "items": {"$ref": "#/$defs/immutableFact"}},
+    "art_direction_options": {"type": "array", "minItems": 3, "maxItems": 4, "items": {"$ref": "#/$defs/artDirection"}},
+    "selected_art_direction_id": {"type": ["string", "null"], "minLength": 1},
+    "knowledge_pack_refs": {"type": "array", "items": {"$ref": "#/$defs/knowledgePackRef"}},
+    "conclusion_provenance": {"type": "array", "minItems": 1, "description": "标题、摘要、基调、主题、分类等非逐项实体字段的逐项来源；json_pointer 指向本对象内被支撑的结论。", "items": {"$ref": "#/$defs/conclusionProvenance"}}
+  },
+  "$defs": {
+    "schemaMeta": {"type": "object", "additionalProperties": false, "required": ["schema_version", "created_at", "updated_at", "source_hash"], "properties": {"schema_version": {"type": "string"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}, "source_hash": {"type": "string"}}},
+    "classification": {"type": "object", "additionalProperties": false, "required": ["primary_type", "genre", "format", "evidence", "confidence", "alternate_types", "director_strategy_id", "source_node_ids", "source_basis"], "properties": {"primary_type": {"type": "string"}, "genre": {"type": "array", "items": {"type": "string"}}, "format": {"type": "string"}, "evidence": {"type": "array", "items": {"type": "string"}}, "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "alternate_types": {"type": "array", "items": {"$ref": "#/$defs/typeCandidate"}}, "director_strategy_id": {"type": "string", "minLength": 1}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "typeCandidate": {"type": "object", "additionalProperties": false, "required": ["name", "confidence"], "properties": {"name": {"type": "string"}, "confidence": {"type": "number", "minimum": 0, "maximum": 1}}},
+    "appearance": {"type": "object", "additionalProperties": false, "required": ["summary", "hair", "eyes", "body", "distinctive_features"], "properties": {"summary": {"type": "string"}, "hair": {"type": "string"}, "eyes": {"type": "string"}, "body": {"type": "string"}, "distinctive_features": {"type": "array", "items": {"type": "string"}}}},
+    "sourceNodeIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "character": {"type": "object", "additionalProperties": false, "required": ["id", "name", "aliases", "identity", "age", "gender", "personality", "appearance", "base_costume", "history", "core_desire", "dramatic_function", "arc", "source_node_ids", "source_basis"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string"}, "aliases": {"type": "array", "items": {"type": "string"}}, "identity": {"type": "string"}, "age": {"type": "string"}, "gender": {"type": "string"}, "personality": {"type": "array", "items": {"type": "string"}}, "appearance": {"$ref": "#/$defs/appearance"}, "base_costume": {"type": "string"}, "history": {"type": "array", "items": {"type": "string"}}, "core_desire": {"type": "string"}, "dramatic_function": {"type": "string"}, "arc": {"type": "string"}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "relationship": {"type": "object", "additionalProperties": false, "required": ["source_character_id", "target_character_id", "relation_type", "public_description", "hidden_tension", "source_node_ids", "source_basis"], "properties": {"source_character_id": {"type": "string", "minLength": 1}, "target_character_id": {"type": "string", "minLength": 1}, "relation_type": {"type": "string"}, "public_description": {"type": "string"}, "hidden_tension": {"type": "string"}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "location": {"type": "object", "additionalProperties": false, "required": ["id", "name", "aliases", "stable_visual_description", "source_node_ids", "source_basis"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string"}, "aliases": {"type": "array", "items": {"type": "string"}}, "stable_visual_description": {"type": "string"}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "prop": {"type": "object", "additionalProperties": false, "required": ["id", "name", "aliases", "stable_visual_description", "source_node_ids", "source_basis"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string"}, "aliases": {"type": "array", "items": {"type": "string"}}, "stable_visual_description": {"type": "string"}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "worldFact": {"type": "object", "additionalProperties": false, "required": ["id", "name", "value", "source_node_ids", "source_basis"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1}, "value": {"type": "string", "minLength": 1}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "immutableFact": {"type": "object", "additionalProperties": false, "required": ["id", "fact", "source_node_ids", "source_basis"], "properties": {"id": {"type": "string", "minLength": 1}, "fact": {"type": "string", "minLength": 1}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "artDirection": {"type": "object", "additionalProperties": false, "required": ["id", "name", "description", "rationale", "positive_prompt", "negative_prompt", "palette", "lighting_style", "texture_and_medium", "camera_language", "source_node_ids", "source_basis"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string"}, "description": {"type": "string"}, "rationale": {"type": "string"}, "positive_prompt": {"type": "string"}, "negative_prompt": {"type": "string"}, "palette": {"type": "array", "items": {"type": "string"}}, "lighting_style": {"type": "string"}, "texture_and_medium": {"type": "string"}, "camera_language": {"type": "string"}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}},
+    "knowledgePackRef": {"type": "object", "additionalProperties": false, "required": ["id", "version", "enabled"], "properties": {"id": {"type": "string", "minLength": 1}, "version": {"type": "string"}, "enabled": {"type": "boolean"}}},
+    "conclusionProvenance": {"type": "object", "additionalProperties": false, "required": ["conclusion_id", "json_pointer", "source_node_ids", "source_basis"], "properties": {"conclusion_id": {"type": "string", "minLength": 1}, "json_pointer": {"type": "string", "pattern": "^/"}, "source_node_ids": {"$ref": "#/$defs/sourceNodeIds"}, "source_basis": {"type": "string", "minLength": 1}}}
+  }
+}

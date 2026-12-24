@@ -1,0 +1,21 @@
+<aside class="workspace-sidebar" aria-label="工作区导航">
+ <div class="sidebar-brand"><a href="/" aria-label="剧本分析 Agent 首页"><span class="brand-sigil"><span>镜</span></span><span class="sidebar-label">STORY ATELIER</span></a><button class="sidebar-icon-button tone-quick-toggle" type="button" data-tone-toggle aria-label="切换黑白背景" title="切换黑白背景">◐</button><button class="sidebar-icon-button" type="button" data-sidebar-toggle aria-label="折叠侧栏" aria-expanded="true">‹</button></div>
+ <nav class="sidebar-primary">
+  <a class="sidebar-action primary" href="/"><span aria-hidden="true">＋</span><span class="sidebar-label">新建剧本项目</span></a>
+  <a class="sidebar-action" href="/projects"><span aria-hidden="true">▤</span><span class="sidebar-label">项目与场次</span></a>
+  <button class="sidebar-action" type="button" data-capability-trigger><span aria-hidden="true">◇</span><span class="sidebar-label">能力与流程</span></button>
+ </nav>
+ <div class="sidebar-spacer"></div>
+ <nav class="sidebar-settings-seat">
+  <a class="sidebar-action" href="/settings/knowledge"><span aria-hidden="true">⌘</span><span class="sidebar-label">规则库</span></a>
+  <a class="sidebar-action" href="/settings/models"><span aria-hidden="true">◉</span><span class="sidebar-label">模型与 API</span></a>
+  <button class="sidebar-action" type="button" data-intro-replay><span aria-hidden="true">↻</span><span class="sidebar-label">重播开场</span></button>
+  <div class="sidebar-theme">{% include '_theme_controls.html' %}</div>
+ </nav>
+</aside>
+<div class="capability-popover" data-capability-popover hidden>
+ <button type="button" class="popover-close" data-capability-close aria-label="关闭">×</button>
+ <div class="eyebrow">Production map</div><h2>从文字到连续影像</h2>
+ <ol class="workflow-outline"><li>输入剧本</li><li>结构化分析</li><li>分镜脚本</li><li>绘图 / 视频提示词</li></ol>
+ <div class="capability-list"><span>人物卡 · 角色不变脸</span><span>类型 / 流派识别</span><span>情节节奏曲线</span><span>道具与拍摄统筹</span><span>视频生成提示词</span><span>内置质量自检</span></div>
+</div>

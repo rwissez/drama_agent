@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="mystery">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模型路由 · 剧本分析 Agent</title><link rel="stylesheet" href="/static/theatre-ui.css"></head>
+<body class="theatre-page"><div class="theatre-grain"></div><div class="app-shell">{% include '_desktop_sidebar.html' %}
+<main class="workspace-main page-wrap">
+ <div class="eyebrow">The company of voices · 模型剧团</div><h1 class="page-heading">为每一幕，选择合适的演员。</h1>
+ <p class="page-lede">配置文本模型与图片模型。页面只保存 API 密钥环境变量名称，永不回显密钥内容。</p>
+ <div class="settings-grid">
+  <section class="theatre-card model-profile-panel" data-spotlight><h2>文本模型档案</h2>
+   <form class="settings-form" method="post"><input type="hidden" name="action" value="profile"><p><input name="id" placeholder="配置 ID" required></p><p><input name="name" placeholder="显示名称" required></p><p><input name="base_url" placeholder="Base URL" required></p><p><input name="model" placeholder="模型名称" required></p><p><input name="api_key_env" placeholder="API 密钥环境变量" required></p><button class="theatre-btn primary">保存模型档案</button></form>
+   <div style="margin-top:24px">{% for p in profiles %}<div class="inspector-section"><b>{{p.name}}</b><p>{{p.model}} · {{p.base_url}}</p><small>{{p.api_key_env}} · {{'● 已配置' if p.key_configured else '○ 未配置'}}</small></div>{% else %}<p>还没有模型档案。</p>{% endfor %}</div>
+  </section>
+  <section class="theatre-card route-panel" data-spotlight><h2>文本任务路由</h2>
+   <form class="settings-form" method="post"><input type="hidden" name="action" value="route"><p><select name="stage"><option>macro_analysis</option><option>script_elaboration</option><option>scene_beats</option><option>coarse_storyboard</option><option>storyboard_review</option><option>storyboard_rewrite</option><option>shot_enrichment</option><option>shot_revision</option></select></p><p><input name="primary_profile_id" placeholder="主配置 ID" required></p><p><input name="fallback_profile_id" placeholder="备用配置 ID（可空）"></p><button class="theatre-btn primary">保存任务路由</button></form>
+   <div style="margin-top:24px">{% for r in routes %}<div class="inspector-section"><span class="status-dot"></span> <b>{{r.stage}}</b><p>{{r.primary_profile_id}}　→　{{r.fallback_profile_id or '无备用'}}</p></div>{% else %}<p>未设置时沿用默认 DeepSeek 配置。</p>{% endfor %}</div>
+  </section>
+  <section class="theatre-card image-profile-panel" data-spotlight><h2>图片模型</h2><p>用于人物、场景、道具及首尾帧候选图。Seedance 是视频模型；静态参考图建议配置 Seedream 或兼容的 Images 接口。</p>
+   <form class="settings-form" method="post"><input type="hidden" name="action" value="image_profile"><p><input name="id" placeholder="配置 ID，例如 seedream" required></p><p><input name="name" placeholder="显示名称" required></p><p><input name="base_url" value="https://ark.cn-beijing.volces.com/api/v3" placeholder="HTTPS Base URL" required></p><p><input name="model" placeholder="模型名称或接入点 ID" required></p><p><input name="api_key_env" value="ARK_API_KEY" placeholder="密钥环境变量" required></p><p><input name="size" value="2K" placeholder="尺寸，如 2K"></p><p><input name="count" type="number" min="1" max="4" value="1" aria-label="候选图数量"></p><p><input name="timeout_seconds" type="number" min="10" max="600" value="180" aria-label="超时秒数"></p><p><textarea name="extra_parameters" placeholder='附加参数 JSON，例如 {"watermark":false}'>{"watermark":false,"sequential_image_generation":"disabled"}</textarea></p><button class="theatre-btn primary">保存图片模型</button></form>
+   <div style="margin-top:24px">{% for p in image_profiles %}<div class="inspector-section"><b>{{p.name}}</b><p>{{p.model}} · {{p.size}} · {{p.count}} 张</p><small>{{p.api_key_env}} · {{'● 已配置' if p.key_configured else '○ 未配置'}}</small></div>{% else %}<p>尚未配置图片模型；工作台仍可复制生图 Prompt。</p>{% endfor %}</div>
+  </section>
+ </div>
+</main></div><script src="/static/theatre-ui.js"></script><script src="/static/desktop-shell.js"></script></body></html>

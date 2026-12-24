@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="mystery">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>剧本分析 Agent</title>
+    <style>
+        :root {
+            --ink: #22303f;
+            --ink-2: #5a6472;
+            --ink-3: #8a94a6;
+            --blue: #3498db;
+            --blue-deep: #2c3e50;
+            --green: #27ae60;
+            --orange: #e67e22;
+            --red: #c0392b;
+            --purple: #8e44ad;
+            --bg: #f2f5f9;
+            --card-shadow: 0 2px 12px rgba(30, 42, 56, 0.07);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+        }
+        /* ---------- 顶栏 ---------- */
+        .header {
+            background: linear-gradient(135deg, #243447 0%, #2c6faa 60%, #3498db 100%);
+            color: #fff;
+            padding: 34px 24px 30px;
+            text-align: center;
+        }
+        .header h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 1px; }
+        .header p { margin: 0 0 14px; opacity: 0.92; font-size: 15px; }
+        .chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .chip {
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: 5px 14px; border-radius: 999px;
+            font-size: 13px;
+        }
+        .container { max-width: 980px; margin: 26px auto 60px; padding: 0 16px; }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+        }
+        h2 {
+            color: var(--blue-deep);
+            border-left: 4px solid var(--blue);
+            padding-left: 10px;
+            font-size: 19px;
+            margin: 0 0 16px;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .h2-note { font-size: 12.5px; color: var(--ink-3); font-weight: normal; }
+        /* ---------- 输入区 ---------- */
+        .mode-group { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .mode-pill { position: relative; }
+        .mode-pill input { position: absolute; opacity: 0; }
+        .mode-pill span {
+            display: inline-block; padding: 8px 18px; border-radius: 999px;
+            border: 1.5px solid #d0d7de; color: var(--ink-2);
+            cursor: pointer; font-size: 15px; user-select: none;
+            transition: all .15s;
+        }
+        .mode-pill input:checked + span {
+            border-color: var(--blue); color: var(--blue);
+            background: #eaf4fc; font-weight: bold;
+        }
+        textarea {
+            width: 100%; height: 190px; padding: 12px 14px;
+            font-size: 15px; line-height: 1.7;
+            border: 1.5px solid #d0d7de; border-radius: 10px;
+            font-family: inherit; resize: vertical; color: var(--ink);
+        }
+        textarea:focus { outline: none; border-color: var(--blue); }
+        .input-foot {
+            display: flex; align-items: center; gap: 12px;
+            margin-top: 12px; flex-wrap: wrap;
+        }
+        .sample-btn {
+            background: #fff; color: var(--blue);
+            border: 1.5px dashed var(--blue);
+            padding: 8px 14px; border-radius: 8px;
+            font-size: 13.5px; cursor: pointer;
+        }
+        .sample-btn:hover { background: #eaf4fc; }
+        .char-count { color: var(--ink-3); font-size: 13px; margin-left: auto; }
+        button.primary {
+            background: linear-gradient(135deg, #3498db, #2c6faa);
+            color: #fff; border: none;
+            padding: 11px 34px; font-size: 16.5px;
+            border-radius: 9px; cursor: pointer;
+            box-shadow: 0 3px 8px rgba(52,152,219,0.35);
+        }
+        button.primary:hover { filter: brightness(1.07); }
+        /* ---------- 提示条 ---------- */
+        .error { color: var(--red); font-size: 15px; }
+        .warning { color: var(--orange); font-size: 15px; }
+        /* ---------- 分析总览 ---------- */
+        .genre-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+        .script-title { font-size: 22px; font-weight: bold; }
+        .genre-badge {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #fff; padding: 4px 16px; border-radius: 999px;
+            font-size: 14px; font-weight: bold; letter-spacing: 1px;
+        }
+        .meta-line { color: var(--ink-2); font-size: 14.5px; line-height: 1.9; }
+        .meta-line b { color: var(--ink); }
+        details { margin-top: 14px; }
+        summary { cursor: pointer; color: var(--blue); font-size: 14px; user-select: none; }
+        details pre {
+            background: #f6f8fa; border: 1px solid #e3e8ef; border-radius: 8px;
+            padding: 12px; font-size: 12.5px; overflow: auto; max-height: 340px;
+            font-family: Consolas, "Microsoft YaHei", monospace;
+        }
+        /* ---------- 人物卡 ---------- */
+        .char-grid {
+            display: grid; gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        }
+        .char-card {
+            border: 1px solid #e3e8ef; border-radius: 10px;
+            padding: 14px 16px; background: #fbfcfe;
+        }
+        .char-name { font-size: 17px; font-weight: bold; margin-bottom: 8px; }
+        .role-badge {
+            font-size: 12px; padding: 2px 10px; border-radius: 999px;
+            margin-left: 8px; vertical-align: 2px; color: #fff;
+        }
+        .role-主角 { background: var(--blue); }
+        .role-配角 { background: var(--green); }
+        .role-龙套 { background: var(--ink-3); }
+        .char-line { font-size: 13.5px; color: var(--ink-2); line-height: 1.75; }
+        .char-line b { color: var(--ink); font-weight: normal; }
+        /* ---------- 表格 ---------- */
+        table.data {
+            width: 100%; border-collapse: collapse; font-size: 14px;
+        }
+        table.data th {
+            background: #eef4fa; color: var(--blue-deep);
+            padding: 9px 10px; text-align: left;
+            border-bottom: 2px solid #d7e3f0; white-space: nowrap;
+        }
+        table.data td {
+            padding: 9px 10px; border-bottom: 1px solid #edf0f4;
+            line-height: 1.7; vertical-align: top;
+        }
+        table.data tr:nth-child(even) td { background: #fafbfd; }
+        /* ---------- 提示词 ---------- */
+        .prompt-item {
+            display: flex; gap: 10px; align-items: flex-start;
+            border: 1px solid #e3e8ef; border-radius: 9px;
+            padding: 11px 14px; margin-bottom: 10px; background: #fbfcfe;
+        }
+        .prompt-label {
+            flex: none; background: var(--blue-deep); color: #fff;
+            font-size: 13px; padding: 3px 11px; border-radius: 6px; margin-top: 2px;
+        }
+        .prompt-label.video { background: var(--purple); }
+        .prompt-text { flex: 1; font-size: 14px; line-height: 1.75; word-break: break-word; }
+        .copy-btn {
+            flex: none; background: #fff; border: 1px solid #d0d7de;
+            color: var(--ink-2); font-size: 13px;
+            padding: 4px 12px; border-radius: 6px; cursor: pointer; margin-top: 1px;
+        }
+        .copy-btn:hover { border-color: var(--blue); color: var(--blue); }
+        .copy-btn.ok { border-color: var(--green); color: var(--green); }
+        /* ---------- 质量自检 ---------- */
+        .qc-item { font-size: 14.5px; line-height: 2.0; }
+        .qc-summary {
+            display: inline-block; margin-top: 10px;
+            background: #eef4fa; color: var(--blue-deep);
+            font-weight: bold; font-size: 14.5px;
+            padding: 6px 18px; border-radius: 999px;
+        }
+        /* ---------- 其他 ---------- */
+        pre.plain {
+            white-space: pre-wrap; word-wrap: break-word;
+            font-family: inherit; line-height: 1.85; margin: 0; font-size: 15px;
+        }
+        .download a {
+            display: inline-block; background: var(--green); color: #fff;
+            text-decoration: none; padding: 10px 22px; border-radius: 9px; font-size: 15px;
+        }
+        .download a:hover { filter: brightness(1.08); }
+        .footer { text-align: center; color: var(--ink-3); font-size: 13px; margin-top: 8px; }
+        /* ---------- 加载遮罩 ---------- */
+        #overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(24, 33, 44, 0.55);
+            z-index: 99; align-items: center; justify-content: center;
+        }
+        .overlay-box {
+            background: #fff; border-radius: 14px; padding: 34px 46px;
+            text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+        }
+        .spinner {
+            width: 44px; height: 44px; margin: 0 auto 18px;
+            border: 4px solid #dbe6f2; border-top-color: var(--blue);
+            border-radius: 50%; animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #overlay-step { font-size: 16.5px; font-weight: bold; color: var(--ink); }
+        #overlay-sub { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
+    </style>
+    <link rel="stylesheet" href="/static/theatre-ui.css">
+</head>
+<body class="theatre-page" data-theme-rotation data-active-theme="mystery">
+    <div class="theatre-grain"></div>
+    <section id="opening-sequence" class="opening-sequence" aria-label="产品流程开场">
+        <div class="opening-stage"><div class="opening-word">输入剧本</div><div class="opening-word">结构化分析</div><div class="opening-word">分镜脚本</div><div class="opening-word">绘图 / 视频提示词</div></div>
+        <div class="opening-line"></div><button class="theatre-btn opening-skip" type="button" data-intro-skip>跳过开场</button>
+    </section>
+    <div class="app-shell">{% include '_desktop_sidebar.html' %}<main class="workspace-main">
+    <div id="theatre-story-cycle" class="theatre-story-cycle" data-story-act="0" aria-hidden="true">
+        <svg class="story-act story-act-detective" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet">
+            <defs>
+                <linearGradient id="flashlight-beam" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".46"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+            </defs>
+            <g class="story-detail detective-street">
+                <path d="M0 785h1440M70 785V360h250v425m-215-340h76v105h-76zm126 0h58v105h-58zM1120 785V410h230v375m-190-300h65v92h-65zm100 0h55v92h-55z"/>
+                <path d="M420 785V510m-36 0h72m-58 0 22-48h20l22 48m-42 0v-92m-15 0h30M918 785V530m-34 0h68m-55 0 20-44h18l21 44m-39 0v-85m-14 0h28"/>
+                <circle cx="720" cy="432" r="54"/><path d="M720 378v54l31 19M672 432h-28m152 0h28M720 350v-26"/>
+                <path class="brick-lines" d="M70 620h250m-250 55h250m-250 55h250m800-115h230m-230 55h230m-230 55h230"/>
+                <path class="footprints transition-motif" d="M380 746c15-13 28-6 29 9-13 8-25 5-29-9zm62-24c15-12 29-5 29 10-13 8-25 4-29-10zm65-19c15-12 28-4 28 11-13 7-24 3-28-11z"/>
+            </g>
+            <g class="poster-hero detective-hero modern-detective-style" aria-label="年轻英伦侦探主人公">
+                <g class="hero-head-rig detective-face-geometry angular-face">
+                <path class="hero-shadow hero-hair modern-hair" d="M647 378q3-78 67-94 61-2 87 55l-22-8q-29-28-61-20-37 8-71 67z"/>
+                <ellipse class="hero-skin" cx="720" cy="396" rx="69" ry="82"/>
+                <path class="hero-shadow" d="M720 315q54 5 66 59-23-22-56-17-29 5-75 34 0-68 65-76zM765 360q30 46 1 105-13 23-46 31 59-8 70-67 8-40-25-69z"/>
+                <g class="facial-features">
+                    <path class="hero-brow" d="M674 382q22-15 42-2"/><path class="hero-brow" d="M731 379q23-13 43 3"/>
+                    <ellipse class="hero-eye" cx="697" cy="397" rx="8" ry="6"/><ellipse class="hero-eye" cx="751" cy="397" rx="8" ry="6"/>
+                    <circle class="hero-pupil" cx="699" cy="397" r="3"/><circle class="hero-pupil" cx="749" cy="397" r="3"/>
+                    <path class="hero-nose" d="M724 397l-6 28 15 4"/><path class="hero-mouth" d="M701 450q23 8 46-2"/>
+                    <path class="hero-stroke sharp-jaw" d="M663 425q7 47 57 67 48-20 58-67"/>
+                </g>
+                <path class="hero-skin" d="M690 467v49h61v-50"/>
+                </g>
+                <g class="costume-detail">
+                    <path class="hero-garment" d="M682 500 564 554l-44 226h400l-45-226-116-54-39 47z"/>
+                    <path class="hero-light narrow-lapel" d="m682 500 38 47-32 63-68-82zm77 0-39 47 34 63 66-82z"/>
+                    <path class="hero-shadow" d="M520 780h400l-26-132-83-44-29 176H657l-29-176-82 44z"/>
+                    <path class="hero-stroke" d="M720 548v232m-94-151 31 151m157-151-32 151M668 688h104"/>
+                    <path class="hero-shadow modern-hair" d="M650 354q18-74 76-72 51 2 74 55-38-29-72-21-34 7-78 38z"/>
+                </g>
+                <g class="detective-performance-rig">
+                    <g class="hero-left-arm"><path class="hero-garment" d="M618 555q-60 34-77 127l44 18q35-74 82-90z"/><path class="hero-skin" d="M535 675q-21 35 12 52 30 5 42-31z"/></g>
+                    <g class="hero-right-arm"><path class="hero-garment" d="M820 553q59 27 75 104l-42 20q-28-61-75-76z"/><path class="hero-skin" d="M850 646q-8 35 24 43 31-5 23-39z"/></g>
+                </g>
+                <g class="hero-prop magnifier">
+                    <circle class="prop-rim" cx="884" cy="520" r="48"/><circle class="prop-glass" cx="884" cy="520" r="39"/><path class="prop-handle" d="m850 554-68 83"/>
+                </g>
+            </g>
+            <g class="detective-search">
+                <path class="story-line dog-line" d="M-15 716c25-28 45-23 57-8l22-5 17 14 34 9-7 24-31-4-17 28-22-6 5-27-41-5zM40 706l-13-25m51 38 13-34"/>
+                <path class="story-line detective-line" d="M142 742c4-52 14-95 39-126 16-20 25-47 16-77 48 4 78 24 89 63-14 14-24 34-28 60l34 78m-116-120-39 67m69-83 67 36"/>
+                <path class="story-line" d="M172 539c-2-30 15-52 43-53 30 0 48 23 45 54l-15 24h-58z"/>
+                <path class="flashlight" d="M270 628l34 13 330-120-19 155-320-23z" fill="url(#flashlight-beam)"/>
+                <g class="story-detail detective-costume">
+                    <path d="M166 540c20-14 78-14 98 0l-16-36h-67zm20 24-18 66 41-20 44 18-10-64m-66 65 76 112m-45-132-7 139m55-128 24 116"/>
+                    <path d="M139 690c-5-25 4-39 23-44m129 95 61-89m-73-20 22 10"/>
+                    <path class="clue-symbol" d="M610 548l24-22 24 22-24 22zm-8 48h64M626 614h18"/>
+                    <path class="dog-detail" d="M13 718c13-20 27-30 43-29m8 14 6-26 20 18m-47 49c12 9 25 10 38 3m-45-3-18 22m58-20 15 21"/>
+                </g>
+            </g>
+            <path class="mist-line" d="M0 786c192-41 326 18 505-8 194-28 343-74 540-26 171 42 264 17 395-11"/>
+        </svg>
+        <svg class="story-act story-act-hamlet" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet">
+            <g class="story-detail hamlet-castle">
+                <path d="M170 780V290h190v490m-150-490v-80h42v80m66 0v-80h42v80M1080 780V290h190v490m-150-490v-80h42v80m66 0v-80h42v80"/>
+                <path d="M205 430q60-105 120 0v160H205zm910 0q60-105 120 0v160h-120zM80 780h1280"/>
+                <path class="moon-window" d="M720 176a78 78 0 1 0 0 156 62 62 0 1 1 0-156z"/>
+                <path class="transition-motif raven" d="M430 286q32-27 65 0 31-27 63 0-31-9-63 12-33-21-65-12z"/>
+            </g>
+            <g class="poster-hero hamlet-hero" aria-label="哈姆雷特主人公">
+                <g class="hero-head-rig hamlet-face-geometry elongated-face renaissance-prince-profile">
+                <path class="hero-shadow hero-hair shoulder-length-curls" d="M625 372q-5-92 48-128 48-33 97-5 55 31 54 126l-14 160-52-23 5-119q-7-72-43-74-37 2-45 74l7 119-53 23z"/>
+                <path class="hero-skin" d="M720 303q51 0 53 72 2 73-23 112-16 25-30 31-16-7-32-32-25-40-22-112 3-71 54-71z"/>
+                <path class="hero-shadow shoulder-length-curls" d="M649 382q-14-73 30-112 42-37 89-5 45 31 30 129-12-65-53-73-43-7-96 61zm115-50q28 42 11 111-8 34-48 48 53-3 69-53 17-57-32-106z"/>
+                <path class="hair-curl" d="M660 310q-34 13-14 49m44-75q-35 17-17 53m57-68q-25 22-2 54m44-35q-18 25 5 55"/>
+                <g class="facial-features">
+                    <path class="hero-brow" d="M671 376q23-16 44-2"/><path class="hero-brow" d="M731 374q23-14 44 3"/>
+                    <ellipse class="hero-eye" cx="696" cy="392" rx="9" ry="6"/><ellipse class="hero-eye" cx="753" cy="392" rx="9" ry="6"/>
+                    <circle class="hero-pupil" cx="698" cy="392" r="3"/><circle class="hero-pupil" cx="751" cy="392" r="3"/>
+                    <path class="hero-nose" d="M723 393l-7 30 16 5"/><path class="hero-mouth" d="M695 452q25 9 53-3"/>
+                    <path class="hero-shadow" d="M655 408q8 62 63 79-52-5-68-48z"/>
+                </g>
+                <path class="hero-skin" d="M689 468v47h62v-48"/>
+                </g>
+                <g class="costume-detail">
+                    <path class="hero-garment" d="M679 498 565 548l-48 232h406l-48-232-114-50-41 58z"/>
+                    <path class="hero-light ruff" d="m680 489 40 39 41-39 38 39-28 45-51-17-51 17-29-45z"/>
+                    <path class="hero-shadow cape" d="M566 548q-59 99-48 232h106l38-198zm309 0q60 99 48 232H817l-39-198z"/>
+                    <path class="hero-stroke" d="M720 557v223m-92-101h184M684 610h72m-65 35h58"/>
+                    <circle class="costume-jewel" cx="720" cy="585" r="10"/>
+                </g>
+                <g class="hamlet-performance-rig">
+                    <g class="hero-left-arm"><path class="hero-garment" d="M628 554q-54 40-64 124l45 15q24-66 72-92z"/><path class="hero-skin" d="M558 672q-12 36 20 48 31-2 35-34z"/></g>
+                    <g class="hero-right-arm"><path class="hero-garment" d="M812 553q64 22 83 91l-39 27q-33-55-80-68z"/><path class="hero-skin" d="M852 644q-5 35 28 40 28-8 16-39z"/></g>
+                </g>
+                <g class="hero-prop skull-prop">
+                    <path class="hero-bone" d="M884 420q-4-59 54-67 61 5 63 65 2 41-36 56l-4 35h-55l-3-35q-17-8-19-54z"/>
+                    <ellipse class="skull-socket" cx="920" cy="416" rx="14" ry="18"/><ellipse class="skull-socket" cx="963" cy="416" rx="14" ry="18"/>
+                    <path class="skull-cavity" d="m942 433-10 17h21zM911 475h60m-50 0v27m15-27v27m15-27v27m-73 2-94 68"/>
+                </g>
+            </g>
+            <path class="curtain-line" d="M330 82c35 109 36 232 5 370m775-370c-35 109-36 232-5 370M330 82c195 54 585 54 780 0"/>
+            <g class="hamlet-soliloquy">
+                <circle class="story-line" cx="725" cy="376" r="53"/>
+                <path class="story-line" d="M688 421c-47 63-45 164-35 265m109-265c51 67 58 165 50 265m-111-210-102 72m153-72 104-83m-206 291-43 91m201-91 46 91"/>
+                <path class="story-line skull" d="M860 358c18-24 55-18 62 11 5 22-8 42-31 48l-4 19-29-7 5-19c-21-13-22-36-3-52zm19 30 2 1m22 4 2 1"/>
+                <g class="story-detail hamlet-costume">
+                    <path d="M682 420l43 34 43-34-12 66-31-22-31 22zm-31 62c-30 12-52 41-64 80l60-23m126-57c34 12 57 40 69 81l-67-25"/>
+                    <path d="M658 532c20 50 24 101 13 154m106-154c-17 49-20 100-9 154M812 504l80 173m-97-137 22-18"/>
+                    <path d="M871 378l17 15 18-12m-28 25 26 6m-20-27-7 9"/>
+                </g>
+                <path class="stage-line" d="M466 778h516m-448 0 41 42m339-42-41 42"/>
+            </g>
+        </svg>
+        <svg class="story-act story-act-opera" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet">
+            <g class="story-detail opera-garden">
+                <path d="M145 780h1150M255 780V525h270v255m390 0V525h270v255M225 525h330l-35-45H260zm660 0h330l-35-45H920z"/>
+                <path d="M108 730c70-42 115-100 134-176m-75 120c-35-2-57-21-65-56m102 2c37-8 59-31 65-68M1285 730c-61-48-98-106-110-176m65 126c36-5 57-27 62-63m-96 6c-35-12-54-37-56-73"/>
+                <path class="falling-petals transition-motif" d="M350 310q24-25 46 0-22 28-46 0zm710 48q24-25 46 0-22 28-46 0zM430 418q20-22 40 0-19 24-40 0z"/>
+            </g>
+            <g class="poster-hero duliniang-hero" aria-label="杜丽娘主人公">
+                <g class="hero-head-rig duliniang-face-geometry oval-face">
+                <path class="hero-shadow hero-hair" d="M640 392q3-104 80-119 78 13 82 119l-28 79H663z"/>
+                <ellipse class="hero-skin" cx="720" cy="398" rx="66" ry="88"/>
+                <path class="hero-shadow" d="M653 395q-7-89 67-118 77 26 68 121-28-62-67-62-42 0-68 59zm113-44q26 48 8 101-11 27-47 38 47-4 65-43 18-46-26-96z"/>
+                <g class="facial-features">
+                    <path class="hero-brow" d="M672 380q23-17 43-2"/><path class="hero-brow" d="M731 378q23-14 42 3"/>
+                    <path class="hero-eye" d="M677 397q19 13 38 0-19-9-38 0z"/><path class="hero-eye" d="M733 397q19 13 37 0-18-9-37 0z"/>
+                    <circle class="hero-pupil" cx="697" cy="399" r="3"/><circle class="hero-pupil" cx="752" cy="399" r="3"/>
+                    <path class="hero-nose" d="M722 398l-5 29 13 4"/><path class="hero-mouth" d="M700 452q20 13 42 0-21-8-42 0z"/>
+                    <circle class="makeup-dot" cx="681" cy="428" r="4"/><circle class="makeup-dot" cx="760" cy="428" r="4"/>
+                </g>
+                <path class="hero-skin" d="M690 471v45h61v-46"/>
+                </g>
+                <g class="costume-detail">
+                    <path class="hero-garment" d="M683 500 579 548l-77 232h436l-77-232-105-48-36 48z"/>
+                    <path class="hero-light collar" d="m683 499 37 49 36-49 49 23-36 72-49-46-50 46-35-72z"/>
+                    <path class="hero-shadow skirt" d="M616 595q104 49 208 0l86 185H530z"/>
+                    <path class="hero-stroke embroidery" d="M720 551v229m-82-132q82 58 164 0m-183 51q101 63 202 0M684 622q36 33 72 0"/>
+                    <path class="flower-embroidery" d="M675 681c14-22 31-22 45 0 14-22 31-22 45 0-13 22-31 22-45 0-14 22-32 22-45 0z"/>
+                </g>
+                <g class="duliniang-performance-rig">
+                    <g class="hero-left-arm"><path class="hero-garment" d="M625 550q-61 38-84 115l43 24q34-62 87-83z"/><path class="hero-skin" d="M535 657q-20 32 11 48 29 4 42-25z"/></g>
+                    <g class="hero-right-arm"><path class="hero-garment" d="M814 550q62 36 85 112l-42 25q-35-61-87-81z"/><path class="hero-skin" d="M852 655q-12 34 19 45 30-3 30-34z"/></g>
+                </g>
+                <g class="hero-prop headdress">
+                    <path class="hero-red-dark" d="M652 316q68-108 136 0l-22 26h-92z"/>
+                    <path class="hero-light" d="m672 306 20-62 28 49 28-49 20 62-48 27z"/>
+                    <circle class="costume-jewel" cx="720" cy="281" r="12"/>
+                    <path class="hairpin" d="M660 287l-73-29m193 29 73-29m-259 0 20-16m232 16-20-16M665 321l-30 86m140-86 30 86"/>
+                    <circle class="ornament" cx="635" cy="407" r="8"/><circle class="ornament" cx="805" cy="407" r="8"/>
+                </g>
+                <g class="hero-prop water-sleeves">
+                    <path class="hero-light" d="M603 555q-112-15-189 58 84-28 165 43 43 36 101 11l-25-75zm234 0q112-15 189 58-84-28-165 43-43 36-101 11l25-75z"/>
+                    <path class="hero-stroke" d="M423 612q114-13 225 34m369-34q-113-13-224 34"/>
+                </g>
+            </g>
+            <g class="opera-window"><circle cx="720" cy="410" r="260"/><path d="M460 410h520M720 150v520M535 225l370 370m0-370L535 595"/></g>
+            <g class="opera-performer">
+                <circle class="story-line" cx="720" cy="355" r="43"/>
+                <path class="story-line" d="M683 330c17-45 60-67 87-19m-91 88c-45 65-42 158-27 251m105-251c48 67 52 160 42 251m-119-160-56 33m141-34 58 31m-171 130-42 101m189-101 43 101"/>
+                <path class="story-line opera-sleeve" d="M625 518c-116 7-173-55-244-28 67 15 102 66 183 73 39 3 75-10 103-31m156-12c118-13 170 48 240 16-65-10-96-59-176-62-40-1-74 15-101 38"/>
+                <g class="story-detail opera-costume">
+                    <path d="M686 318l15-43 19 29 18-39 17 39 22-27 8 48m-90 16 24 17 22-17 23 17 24-17"/>
+                    <path d="M681 400c20 19 42 28 66 0m-78 91 50 37 56-38m-103 46c22 48 23 92 11 132m99-132c-19 47-20 91-7 132"/>
+                    <path d="M648 648q72 52 144 0m-132 30q60 55 120 0M704 368q16 13 32 0m-46 12 10 7m51-7-10 7"/>
+                </g>
+            </g>
+            <g class="peony-lines"><path d="M1120 720c-36-45-17-92 29-91 10-44 62-57 88-22 38-25 83 8 68 51 44 14 46 68 5 88-4 46-57 62-86 27-34 29-82 3-72-41-16 0-25-4-32-12z"/><path d="M1215 774v92m0-56-56 35m57-22 49 28"/></g>
+        </svg>
+    </div>
+    <header class="brand-logo-lockup" aria-label="镜幕 Story Atelier">
+        <div class="ambient-light-field" aria-hidden="true">
+            <canvas id="theatre-particles"></canvas>
+            <i class="ambient-light ambient-light-one"></i>
+            <i class="ambient-light ambient-light-two"></i>
+            <i class="ambient-orbit"></i>
+        </div>
+        <div class="brand-logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 96 96" role="img">
+                <path class="logo-frame" d="M48 7 85 27v42L48 89 11 69V27Z"/>
+                <circle class="logo-aperture" cx="48" cy="48" r="22"/>
+                <path class="logo-curtain" d="M28 31c7 6 13 8 20 8s13-2 20-8M30 31v35c7-8 12-13 18-13s11 5 18 13V31"/>
+                <path class="logo-play" d="m44 43 12 7-12 7Z"/>
+            </svg>
+        </div>
+        <div class="brand-logo-copy">
+            <strong>镜幕</strong>
+            <span>STORY ATELIER</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 输入区 -->
+        <div class="card theatre-card glow-border" data-spotlight>
+            <form method="post" action="/projects" id="gen-form">
+                <input type="hidden" name="knowledge_selection_json" value='{"mode":"single","pack_ids":[]}'><input type="hidden" name="route_overrides_json" value="{}">
+                <details class="new-project-config" data-new-project-config><summary>规则库与模型组合</summary><div class="config-inline-grid"><label>规则模式<select data-knowledge-mode><option value="single">单独使用</option><option value="parallel">并行组合</option></select></label><div data-pack-options class="option-stack"></div><div data-new-route-options></div></div></details>
+                <div class="mode-group">
+                    <label class="mode-pill">
+                        <input type="radio" name="mode" value="film" {% if mode == 'film' %}checked{% endif %}>
+                        <span>🎬 影视分镜（镜头 / 景别 / 运镜）</span>
+                    </label>
+                    <label class="mode-pill">
+                        <input type="radio" name="mode" value="stage" {% if mode == 'stage' %}checked{% endif %}>
+                        <span>🎭 舞台分镜（场次 / 调度 / 灯光）</span>
+                    </label>
+                </div>
+                <textarea name="script" id="script-input"
+                          placeholder="在这里粘贴你的剧本文本……">{{ script }}</textarea>
+                <div class="input-foot">
+                    <button type="button" class="sample-btn" data-sample="sample-film">✨ 填入影视示例《温室来电》</button>
+                    <button type="button" class="sample-btn" data-sample="sample-stage">✨ 填入舞台示例《灯灭之前》</button>
+                    <span class="char-count" id="char-count">0 字</span>
+                    <button type="submit" class="primary">开始分析</button>
+                </div>
+            </form>
+        </div>
+
+        {% if error %}
+        <div class="card"><p class="error">❌ {{ error }}</p></div>
+        {% endif %}
+
+        {% if warning %}
+        <div class="card"><p class="warning">⚠️ {{ warning }}</p></div>
+        {% endif %}
+
+        {% if analysis_error %}
+        <div class="card"><p class="warning">ℹ️ {{ analysis_error }}</p></div>
+        {% endif %}
+
+        {% if analysis %}
+        <!-- 分析总览 -->
+        <div class="card">
+            <h2>🧠 剧本分析总览</h2>
+            <div class="genre-line">
+                <span class="script-title">《{{ analysis.get('title', '未命名') }}》</span>
+                <span class="genre-badge">{{ (analysis.get('genre') or {}).get('name', '类型未识别') }}</span>
+            </div>
+            <p class="meta-line"><b>判断依据：</b>{{ (analysis.get('genre') or {}).get('basis', '') }}</p>
+            <p class="meta-line"><b>风格建议：</b>{{ (analysis.get('genre') or {}).get('style_advice', '') }}</p>
+            {% if analysis_json %}
+            <details>
+                <summary>🔍 查看结构化分析 JSON（本项目"记忆层"的原始数据）</summary>
+                <pre>{{ analysis_json }}</pre>
+            </details>
+            {% endif %}
+        </div>
+
+        {% if analysis.get('characters') %}
+        <!-- 人物卡 -->
+        <div class="card">
+            <h2>👤 人物卡 <span class="h2-note">全片外貌基准 · 保证角色不变脸</span></h2>
+            <div class="char-grid">
+                {% for c in analysis.get('characters') %}
+                <div class="char-card">
+                    <div class="char-name">{{ c.get('name', '?') }}
+                        <span class="role-badge role-{{ c.get('role', '龙套') }}">{{ c.get('role', '') }}</span>
+                    </div>
+                    <div class="char-line">🧥 <b>外貌：</b>{{ c.get('appearance', '') }}</div>
+                    <div class="char-line">🎭 <b>性格：</b>{{ c.get('personality', '') }}</div>
+                    <div class="char-line">🔗 <b>关系：</b>{{ c.get('relationship', '无') }}</div>
+                    <div class="char-line">📈 <b>变化：</b>{{ c.get('arc', '无') }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if props_list %}
+        <!-- 道具清单 -->
+        <div class="card">
+            <h2>🧰 道具清单 <span class="h2-note">由分析层自动汇总 · 零额外成本</span></h2>
+            <table class="data">
+                <tr><th>道具</th><th>出现段落</th></tr>
+                {% for p in props_list %}
+                <tr><td>{{ p.prop }}</td><td>{{ p.scenes }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if shooting_plan %}
+        <!-- 场景统筹 -->
+        <div class="card">
+            <h2>🗓️ 场景统筹清单 <span class="h2-note">按地点汇总 · 拍摄/排练排期参考</span></h2>
+            <table class="data">
+                <tr><th>地点</th><th>时间</th><th>涉及段落</th><th>出场角色</th><th>内容要点</th></tr>
+                {% for g in shooting_plan %}
+                <tr>
+                    <td>{{ g.location }}</td>
+                    <td>{{ g.time }}</td>
+                    <td>{{ g.scenes }}</td>
+                    <td>{{ g.characters }}</td>
+                    <td>{{ g.notes }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if rhythm_svg %}
+        <!-- 节奏曲线 -->
+        <div class="card">
+            <h2>📈 情节节奏曲线（情绪强度 1–10）</h2>
+            {{ rhythm_svg | safe }}
+        </div>
+        {% endif %}
+
+        {% if analysis.get('scenes') %}
+        <!-- 场景表 -->
+        <div class="card">
+            <h2>🗂️ 场景切分表</h2>
+            <table class="data">
+                <tr><th>段落</th><th>地点</th><th>时间</th><th>出场角色</th><th>概要</th><th>道具</th><th>情绪</th><th>强度</th></tr>
+                {% for s in analysis.get('scenes') %}
+                <tr>
+                    <td>{{ s.get('scene_no', '') }}</td>
+                    <td>{{ s.get('location', '') }}</td>
+                    <td>{{ s.get('time', '') }}</td>
+                    <td>{{ (s.get('characters') or []) | join('、') }}</td>
+                    <td>{{ s.get('summary', '') }}</td>
+                    <td>{{ (s.get('props') or []) | join('、') }}</td>
+                    <td>{{ s.get('emotion_label', '') }}</td>
+                    <td>{{ s.get('emotion_score', '') }}/10</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% if storyboard_raw %}
+        <!-- 分镜脚本 -->
+        <div class="card">
+            <h2>📋 分镜脚本</h2>
+            {% if board_rows %}
+            <table class="data">
+                <tr>{% for h in board_headers %}<th>{{ h }}</th>{% endfor %}</tr>
+                {% for row in board_rows %}
+                <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <pre class="plain">{{ storyboard_raw }}</pre>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if prompts_raw %}
+        <!-- 绘图提示词 -->
+        <div class="card">
+            <h2>🎨 {{ '舞台视觉提示词' if mode == 'stage' else 'AI 绘图提示词' }} <span class="h2-note">英文 · 角色外貌已嵌入 · 一键复制</span></h2>
+            {% if prompt_items %}
+                {% for label, text in prompt_items %}
+                <div class="prompt-item">
+                    <span class="prompt-label">{{ label }}</span>
+                    <span class="prompt-text">{{ text }}</span>
+                    <button type="button" class="copy-btn">复制</button>
+                </div>
+                {% endfor %}
+            {% else %}
+            <pre class="plain">{{ prompts_raw }}</pre>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if video_items %}
+        <!-- 视频生成提示词 -->
+        <div class="card">
+            <h2>🎬 视频生成提示词 <span class="h2-note">含运镜/灯光指令 · 可直接投喂即梦 / 可灵 / Sora</span></h2>
+            {% for label, text in video_items %}
+            <div class="prompt-item">
+                <span class="prompt-label video">{{ label }}</span>
+                <span class="prompt-text">{{ text }}</span>
+                <button type="button" class="copy-btn">复制</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if compiled_shot_prompts %}
+        <div class="card">
+            <h2>🎞️ 详细镜头 Prompt <span class="h2-note">标准结构 · 高潮剧照 · 平台编译</span></h2>
+            {% for item in compiled_shot_prompts %}
+            <h3>{{ item.get('shot_id', '镜头') }}</h3>
+            <div class="prompt-item">
+                <span class="prompt-label video">标准视频</span>
+                <span class="prompt-text">{{ item.get('standard_video_prompt', '') }}</span>
+                <button type="button" class="copy-btn">复制</button>
+            </div>
+            <div class="prompt-item">
+                <span class="prompt-label">高潮剧照</span>
+                <span class="prompt-text">{{ item.get('keyframe_prompt', '') }}</span>
+                <button type="button" class="copy-btn">复制</button>
+            </div>
+            {% set providers = item.get('providers') or {} %}
+            {% for provider_id, provider in providers.items() %}
+            <div class="prompt-item">
+                <span class="prompt-label video">{{ '即梦' if provider_id == 'jimeng' else ('可灵' if provider_id == 'kling' else provider_id) }}</span>
+                <span class="prompt-text">{{ provider.get('text', '') }}</span>
+                <button type="button" class="copy-btn">复制</button>
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if quality %}
+        <!-- 质量自检 -->
+        <div class="card">
+            <h2>✅ 质量自检报告 <span class="h2-note">纯代码规则检查 · 零 API 成本</span></h2>
+            {% for level, text in quality %}
+            <div class="qc-item">
+                {% if level == 'pass' %}✅{% elif level == 'warn' %}⚠️{% else %}❌{% endif %}
+                {{ text }}
+            </div>
+            {% endfor %}
+            <span class="qc-summary">自检结论：{{ quality_summary }}</span>
+        </div>
+        {% endif %}
+
+        {% if stats %}
+        <!-- 本次运行统计 -->
+        <div class="card">
+            <h2>📊 本次运行统计 <span class="h2-note">来自调用日志 · 成本可追溯</span></h2>
+            <table class="data">
+                <tr><th>步骤</th><th>耗时</th><th>Token 消耗</th></tr>
+                {% for s in stats %}
+                <tr><td>{{ s.step }}</td><td>{{ s.seconds }} 秒</td><td>{{ s.tokens }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if download_link %}
+        <div class="card download">
+            <a href="{{ download_link }}">📥 下载完整 Markdown 报告（8 节全量结果）</a>
+        </div>
+        {% endif %}
+
+        <p class="footer">本地运行 · 由 DeepSeek 大模型驱动 · 每次结果自动存档于 output/ 目录</p>
+    </div>
+
+    <script type="text/plain" id="sample-film">{{film_example_script}}</script>
+    <script type="text/plain" id="sample-stage">{{stage_example_script}}</script>
+
+    <!-- 加载遮罩 -->
+    <div id="overlay">
+        <div class="overlay-box">
+            <div class="spinner"></div>
+            <div id="overlay-step">正在分析剧本结构……</div>
+            <div id="overlay-sub">完整流程约需 30–90 秒，请不要关闭页面</div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- 字数统计 ----------
+        var input = document.getElementById('script-input');
+        var counter = document.getElementById('char-count');
+        function updateCount() { counter.textContent = input.value.length + ' 字'; }
+        input.addEventListener('input', updateCount);
+        updateCount();
+
+        // ---------- 一键填入路演示例 ----------
+        document.querySelectorAll('.sample-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var sample = document.getElementById(btn.dataset.sample);
+                if (sample) { input.value = sample.textContent.trim(); updateCount(); }
+            });
+        });
+
+        // ---------- 提交时显示加载动画（轮播步骤提示） ----------
+        var steps = [
+            '① 正在结构化分析剧本（人物 / 场景 / 类型 / 道具）……',
+            '② 正在生成分镜脚本……',
+            '③ 正在生成绘图与视频提示词……',
+            '④ 正在做质量自检，快好了……'
+        ];
+        document.getElementById('gen-form').addEventListener('submit', function () {
+            if (input.value.trim() === '') { return; }  // 空输入交给后端提示
+            document.getElementById('overlay').style.display = 'flex';
+            var i = 0, stepEl = document.getElementById('overlay-step');
+            setInterval(function () {
+                i = Math.min(i + 1, steps.length - 1);
+                stepEl.textContent = steps[i];
+            }, 6000);
+        });
+
+        // ---------- 提示词一键复制 ----------
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var text = btn.parentElement.querySelector('.prompt-text').textContent;
+                function done() {
+                    btn.textContent = '已复制 ✓'; btn.classList.add('ok');
+                    setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('ok'); }, 1500);
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+                } else { fallback(); }
+                function fallback() {
+                    var ta = document.createElement('textarea');
+                    ta.value = text; document.body.appendChild(ta);
+                    ta.select(); document.execCommand('copy');
+                    document.body.removeChild(ta); done();
+                }
+            });
+        });
+    </script>
+    </main></div>
+    <script src="/static/theatre-ui.js"></script><script src="/static/desktop-shell.js"></script><script src="/static/project-configuration.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="mystery">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>规则库 · 剧本分析 Agent</title>
+ <link rel="stylesheet" href="/static/theatre-ui.css">
+ <style>
+  .knowledge-editor-grid{display:grid;grid-template-columns:360px 1fr;gap:16px}.rule-card{border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);padding:12px;margin-bottom:10px;background:color-mix(in srgb,var(--panel) 78%,transparent)}.rule-card textarea{min-height:160px}.rule-card input,.rule-card textarea{width:100%;box-sizing:border-box;margin:6px 0}.rule-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rule-body-preview{white-space:pre-wrap;max-height:220px;overflow:auto;color:var(--muted);border-top:1px solid color-mix(in srgb,var(--accent) 24%,transparent);padding-top:8px}@media(max-width:960px){.knowledge-editor-grid{grid-template-columns:1fr}}
+ </style>
+</head>
+<body class="theatre-page">
+ <div class="app-shell">
+  {% include '_desktop_sidebar.html' %}
+  <main class="workspace-main page-wrap">
+   <div class="eyebrow">Knowledge company · 规则剧团</div>
+   <h1 class="page-heading">用户规则库</h1>
+   <p class="page-lede">内置规则可以查看和停用；用户规则可以在网站中直接查看、修改、上传和删除。</p>
+   <div class="knowledge-editor-grid">
+    <section class="theatre-card model-profile-panel">
+     <h2>添加规则</h2>
+     <form id="knowledge-form">
+      <p><input name="name" placeholder="规则名称" required></p>
+      <p><input name="description" placeholder="用途说明"></p>
+      <p><textarea name="content" placeholder="粘贴规则正文"></textarea></p>
+      <p><input name="file" type="file" accept=".md,.txt"></p>
+      <button class="theatre-btn primary">保存规则</button>
+      <span class="save-feedback" aria-live="polite"></span>
+     </form>
+    </section>
+    <section class="theatre-card route-panel">
+     <h2>已安装规则</h2>
+     <p class="page-lede">规则正文编辑</p>
+     <div id="knowledge-list"></div>
+    </section>
+   </div>
+  </main>
+ </div>
+ <template id="knowledge-rule-template">
+  <article class="rule-card">
+   <div class="eyebrow" data-rule-meta></div>
+   <input data-edit-name placeholder="规则名称">
+   <input data-edit-description placeholder="用途说明">
+   <textarea data-edit-content placeholder="规则正文"></textarea>
+   <div class="rule-body-preview" data-builtin-preview hidden></div>
+   <div class="rule-actions">
+    <button class="theatre-btn" type="button" data-toggle-rule></button>
+    <button class="theatre-btn primary" type="button" data-save-rule>保存修改</button>
+    <button class="theatre-btn" type="button" data-delete-rule>删除</button>
+    <span aria-live="polite" data-rule-feedback></span>
+   </div>
+  </article>
+ </template>
+ <script src="/static/theatre-ui.js"></script>
+ <script src="/static/desktop-shell.js"></script>
+ <script src="/static/knowledge-settings.js"></script>
+</body>
+</html>

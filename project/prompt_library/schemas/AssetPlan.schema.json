@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/script-agent/AssetPlan.schema.json",
+  "title": "AssetPlan",
+  "description": "按镜头规划所需人物、服装、地点、道具与首尾帧素材。只规划，不覆盖既有版本；程序负责采用版本和文件状态。",
+  "type": "object", "additionalProperties": false,
+  "required": ["scene_id", "source_revision", "requirements", "bindings", "status"],
+  "properties": {"scene_id": {"type": "string", "minLength": 1}, "source_revision": {"type": "integer", "minimum": 1}, "requirements": {"type": "array", "items": {"$ref": "#/$defs/requirement"}}, "bindings": {"type": "array", "items": {"$ref": "#/$defs/binding"}}, "status": {"type": "string"}},
+  "$defs": {
+    "ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "requirement": {"type": "object", "additionalProperties": false, "required": ["id", "shot_id", "source_node_ids", "entity_type", "entity_id", "role", "view", "prompt", "negative_prompt", "reuse_preferred", "reason"], "properties": {"id": {"type": "string", "minLength": 1}, "shot_id": {"type": "string", "minLength": 1}, "source_node_ids": {"$ref": "#/$defs/ids", "minItems": 1}, "entity_type": {"type": "string", "enum": ["character", "costume", "location", "prop", "frame"]}, "entity_id": {"type": "string", "minLength": 1}, "role": {"type": "string", "enum": ["reference", "costume_reference", "first_frame", "last_frame"]}, "view": {"type": "string", "minLength": 1}, "prompt": {"type": "string", "minLength": 1}, "negative_prompt": {"type": "string"}, "reuse_preferred": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}}},
+    "idMap": {"type": "object", "propertyNames": {"type": "string", "minLength": 1}, "additionalProperties": {"$ref": "#/$defs/ids"}},
+    "binding": {"type": "object", "additionalProperties": false, "required": ["shot_id", "character_asset_ids", "costume_asset_ids", "location_asset_ids", "prop_asset_ids", "first_frame_asset_ids", "last_frame_asset_ids"], "properties": {"shot_id": {"type": "string", "minLength": 1}, "character_asset_ids": {"$ref": "#/$defs/idMap"}, "costume_asset_ids": {"$ref": "#/$defs/idMap"}, "location_asset_ids": {"$ref": "#/$defs/ids"}, "prop_asset_ids": {"$ref": "#/$defs/idMap"}, "first_frame_asset_ids": {"$ref": "#/$defs/ids"}, "last_frame_asset_ids": {"$ref": "#/$defs/ids"}}}
+  }
+}

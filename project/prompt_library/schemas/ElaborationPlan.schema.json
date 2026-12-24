@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/script-agent/ElaborationPlan.schema.json",
+  "title": "ElaborationPlan",
+  "description": "受控视觉扩展计划。每个条目须由真实原文节点和非空 source_basis 支撑，不能新增剧情或对白。",
+  "type": "object", "additionalProperties": false,
+  "required": ["scene_id", "mode", "target_duration", "status", "revision", "items"],
+  "properties": {
+    "scene_id": {"type": "string", "minLength": 1}, "mode": {"type": "string"}, "target_duration": {"type": "number", "minimum": 0}, "status": {"type": "string"}, "revision": {"type": "integer", "minimum": 1},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}}
+  },
+  "$defs": {
+    "idArray": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "item": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "source_node_ids", "character_ids", "location_ids", "prop_ids", "source_basis", "expansion_reason", "visual_action", "dialogue", "estimated_duration"], "properties": {
+      "id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "enum": ["silent_hold", "reaction", "environment_response", "recollection_image", "transition", "alternate_angle"]}, "source_node_ids": {"$ref": "#/$defs/idArray", "minItems": 1}, "character_ids": {"$ref": "#/$defs/idArray"}, "location_ids": {"$ref": "#/$defs/idArray"}, "prop_ids": {"$ref": "#/$defs/idArray"}, "source_basis": {"type": "string", "minLength": 1}, "expansion_reason": {"type": "string", "minLength": 1}, "visual_action": {"type": "string", "minLength": 1}, "dialogue": {"type": "string", "description": "空字符串，或逐字复用 source_node_ids 中的原文对白；程序负责逐字校验。"}, "estimated_duration": {"type": "number", "exclusiveMinimum": 0}
+    }}
+  }
+}

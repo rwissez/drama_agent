@@ -1,0 +1,27 @@
+{
+  "title": "温室来电",
+  "logline": "程雾在废弃温室接到失踪哥哥的电话，并被身后出现的黑衣女人与带血钥匙逼入对峙。",
+  "tone": "悬疑、克制、逐步收紧",
+  "themes": ["失踪亲情", "未知威胁"],
+  "characters": [
+    {"id": "char-chengwu", "name": "程雾", "appearance": "深色短外套，黑发束起，神情警觉", "base_costume": "深灰短外套与黑色长裤", "source_node_ids": ["node-001", "node-002", "node-003"], "source_basis": "程雾进入、接听并转头的连续原文动作"},
+    {"id": "char-chengchuan", "name": "程川", "appearance": "本场仅为电话声，不生成可见人物", "base_costume": "未知", "source_node_ids": ["node-002"], "source_basis": "来电显示及电话对白"},
+    {"id": "char-woman", "name": "黑衣女人", "appearance": "黑色长外套，面部半隐于阴影，右手持旧钥匙", "base_costume": "黑色长外套", "source_node_ids": ["node-004"], "source_basis": "女人现身与举钥匙"}
+  ],
+  "relationships": [
+    {"source_character_id": "char-chengwu", "target_character_id": "char-chengchuan", "relation_type": "兄妹", "source_node_ids": ["node-002"], "source_basis": "程雾称程川为哥哥"}
+  ],
+  "locations": [
+    {"id": "loc-greenhouse", "name": "废弃植物园温室", "stable_visual_description": "凌晨的狭长玻璃通道，碎玻璃、锈蚀金属框、磨砂玻璃与冷雾", "source_node_ids": ["node-001", "node-003", "node-004"], "source_basis": "场景与空间方向"}
+  ],
+  "props": [
+    {"id": "prop-flashlight", "name": "冷白光手电", "stable_visual_description": "黑色圆筒手电，冷白窄光束", "source_node_ids": ["node-001", "node-003"], "source_basis": "程雾右手持有并扫光"},
+    {"id": "prop-phone", "name": "手机", "stable_visual_description": "深色手机，屏幕显示程川来电", "source_node_ids": ["node-002"], "source_basis": "来电与接听"},
+    {"id": "prop-key", "name": "带血旧钥匙", "stable_visual_description": "锈蚀旧钥匙，齿部带新鲜暗红血迹", "source_node_ids": ["node-004"], "source_basis": "女人右手举起钥匙"}
+  ],
+  "immutable_facts": [
+    {"id": "fact-001", "fact": "程雾始终用右手持手电", "source_node_ids": ["node-001", "node-003"], "source_basis": "原文明确持手与扫光"},
+    {"id": "fact-002", "fact": "黑衣女人位于通道右侧并用右手持钥匙", "source_node_ids": ["node-004"], "source_basis": "原文明确位置与持手"}
+  ],
+  "selected_art_direction": {"id": "art-cold-suspense", "palette": ["冷蓝", "灰绿", "暗红点色"], "lighting": "手电硬光与玻璃冷反光", "positive_prompt": "写实电影感，低饱和冷色，人物身份和服装稳定", "negative_prompt": "人物替换，服装变化，道具换手，额外人物，水印，乱码"}
+}

@@ -1,0 +1,9 @@
+{
+  "revision_attempt": 1,
+  "decision": "pass",
+  "scores": {"narrative_completeness": 10, "shot_logic": 9, "rhythm": 8, "performance": 8, "continuity": 9, "visual_expression": 9, "shootability": 9},
+  "total_score": 62,
+  "initial_issue": {"severity": "critical", "dimension": "narrative_completeness", "issue_type": "plot_omission", "shot_ids": ["shot-004"], "source_node_ids": ["node-002"], "message": "初版把来电显示和两句对白捆绑在同一镜，信息揭示不可读", "instruction": "把来电身份拆成独立屏幕特写，保持对白顺序"},
+  "revision_result": "新增 shot-003 作为来电显示插入镜，后续镜头顺延；未改变剧情、对白与人物关系。",
+  "summary": "修订版覆盖全部原文节点，人物朝向、手电持手、女人位置和钥匙持手连续。"
+}

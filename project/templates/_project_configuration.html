@@ -1,0 +1,7 @@
+<button class="theatre-btn" type="button" data-config-trigger>规则与模型</button>
+<aside class="config-drawer" data-config-drawer data-project-id="{{project.project_id}}" aria-hidden="true" aria-label="项目规则与模型配置">
+ <header><div><div class="eyebrow">Project runtime</div><h2>规则与模型</h2></div><button class="sidebar-icon-button" type="button" data-config-close aria-label="关闭">×</button></header>
+ <section><h3>规则库组合</h3><select data-knowledge-mode><option value="single">单独使用</option><option value="parallel">并行组合</option></select><div data-pack-options class="option-stack"></div></section>
+ <section><h3>各环节模型</h3>{% for stage,label in [('macro_analysis','宏观分析'),('script_elaboration','视觉细化'),('scene_beats','场次节拍'),('coarse_storyboard','粗分镜'),('storyboard_review','专业审查'),('storyboard_rewrite','分镜修订'),('shot_enrichment','详细分镜'),('shot_revision','单镜建议')] %}<div class="route-config-row" data-route-stage="{{stage}}"><b>{{label}}</b><select data-primary-profile aria-label="{{label}}主模型"></select><select data-fallback-profile aria-label="{{label}}备用模型"></select><small data-route-source></small></div>{% endfor %}</section>
+ <footer><button class="theatre-btn primary" type="button" data-config-save>保存项目配置</button><span aria-live="polite" data-config-feedback></span></footer>
+</aside><div class="drawer-scrim" data-config-scrim hidden></div>

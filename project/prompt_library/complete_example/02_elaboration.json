@@ -1,0 +1,9 @@
+{
+  "scene_id": "scene-001",
+  "status": "reviewed",
+  "items": [
+    {"id": "el-001", "kind": "environment_response", "source_node_ids": ["node-001"], "source_basis": "脚踩碎玻璃与凌晨温室", "expansion_reason": "建立危险空间并让进入动作自然落地", "visual_action": "鞋底压过碎玻璃后停半拍，手电光先扫地面再抬向通道", "dialogue": "", "estimated_duration": 2.0},
+    {"id": "el-002", "kind": "reaction", "source_node_ids": ["node-002"], "source_basis": "失踪哥哥来电与别回头", "expansion_reason": "连接信息揭示与身体警觉", "visual_action": "程雾读到来电名后呼吸变浅；听到别回头后目光先停住，肩部才缓慢绷紧", "dialogue": "", "estimated_duration": 2.5},
+    {"id": "el-003", "kind": "transition", "source_node_ids": ["node-003"], "source_basis": "右侧响动、停住并转头", "expansion_reason": "延长转头前的情绪过渡", "visual_action": "磨砂玻璃轻响后，手电光先停在地面，随后沿右侧框架缓慢上移，程雾再转头", "dialogue": "", "estimated_duration": 2.0}
+  ]
+}

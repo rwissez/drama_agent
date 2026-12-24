@@ -1,0 +1,15 @@
+{
+  "scene_id": "scene-001",
+  "revision": 2,
+  "status": "reviewed",
+  "shots": [
+    {"id": "shot-001", "order": 1, "source_node_ids": ["node-001"], "narrative_purpose": "建立温室空间与人物进入方向", "shot_size": "全景", "camera_angle": "平视", "movement": "跟随", "action": "程雾从左侧进入，右手手电扫过地面", "duration": 4.0},
+    {"id": "shot-002", "order": 2, "source_node_ids": ["node-002"], "narrative_purpose": "建立突发来电", "shot_size": "近景", "camera_angle": "侧后方", "movement": "固定", "action": "手机震动，程雾低头看屏幕", "duration": 3.0},
+    {"id": "shot-003", "order": 3, "source_node_ids": ["node-002"], "narrative_purpose": "单独揭示来电身份", "shot_size": "大特写", "camera_angle": "俯拍屏幕", "movement": "固定", "action": "屏幕显示程川来电", "duration": 2.0},
+    {"id": "shot-004", "order": 4, "source_node_ids": ["node-002"], "narrative_purpose": "承载程雾确认与哥哥警告", "shot_size": "特写", "camera_angle": "平视", "movement": "缓慢推镜", "action": "程雾接通，听到别回头后呼吸变浅", "duration": 6.0},
+    {"id": "shot-005", "order": 5, "source_node_ids": ["node-003"], "narrative_purpose": "建立声音方向与转头前停顿", "shot_size": "中近景", "camera_angle": "侧面", "movement": "固定", "action": "右侧轻响，程雾停住，手电光沿右侧上移", "duration": 4.0},
+    {"id": "shot-006", "order": 6, "source_node_ids": ["node-003"], "narrative_purpose": "完成转头并保持轴线", "shot_size": "近景", "camera_angle": "同侧侧面", "movement": "小幅横移", "action": "程雾缓慢向右转头", "duration": 3.0},
+    {"id": "shot-007", "order": 7, "source_node_ids": ["node-004"], "narrative_purpose": "揭示黑衣女人及警告", "shot_size": "过肩中景", "camera_angle": "程雾肩后同侧", "movement": "固定", "action": "女人从玻璃后现身并说把手机放下", "duration": 5.0},
+    {"id": "shot-008", "order": 8, "source_node_ids": ["node-004"], "narrative_purpose": "以带血钥匙形成悬念落点", "shot_size": "大特写", "camera_angle": "平视道具", "movement": "微推", "action": "女人右手举起带血旧钥匙", "duration": 3.0}
+  ]
+}

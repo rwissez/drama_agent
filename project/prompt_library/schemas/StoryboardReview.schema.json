@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/script-agent/StoryboardReview.schema.json",
+  "title": "StoryboardReview",
+  "description": "独立审查结果；只审查并定位问题，不直接生成分镜。",
+  "type": "object", "additionalProperties": false,
+  "required": ["scores", "issues", "summary"],
+  "properties": {"scores": {"$ref": "#/$defs/scores"}, "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}, "summary": {"type": "string"}},
+  "$defs": {
+    "scores": {"type": "object", "additionalProperties": false, "required": ["narrative_completeness", "shot_logic", "rhythm", "performance", "continuity", "visual_expression", "shootability"], "properties": {"narrative_completeness": {"type": "integer", "minimum": 0, "maximum": 10}, "shot_logic": {"type": "integer", "minimum": 0, "maximum": 10}, "rhythm": {"type": "integer", "minimum": 0, "maximum": 10}, "performance": {"type": "integer", "minimum": 0, "maximum": 10}, "continuity": {"type": "integer", "minimum": 0, "maximum": 10}, "visual_expression": {"type": "integer", "minimum": 0, "maximum": 10}, "shootability": {"type": "integer", "minimum": 0, "maximum": 10}}},
+    "issue": {"type": "object", "additionalProperties": false, "required": ["severity", "dimension", "issue_type", "message", "instruction", "shot_ids", "source_node_ids"], "properties": {"severity": {"type": "string", "enum": ["critical", "warning", "info"]}, "dimension": {"type": "string", "enum": ["narrative_completeness", "shot_logic", "rhythm", "performance", "continuity", "visual_expression", "shootability"]}, "issue_type": {"type": "string", "enum": ["plot_omission", "continuity_break", "unshootable_shot", "quality_issue"]}, "message": {"type": "string", "minLength": 1}, "instruction": {"type": "string", "minLength": 1}, "shot_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}, "source_node_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}}}
+  }
+}

@@ -1,0 +1,70 @@
+# -*- coding: utf-8 -*-
+from pathlib import Path
+import sys
+sys.stdout.reconfigure(encoding="utf-8")
+
+ROOT=Path(__file__).parent
+def read(path): return (ROOT/path).read_text(encoding="utf-8")
+def check(value,label):
+ if not value: raise AssertionError(label)
+ print(f"[✓] {label}")
+
+def main():
+ css=read("static/theatre-ui.css"); js=read("static/theatre-ui.js"); controls=read("templates/_theme_controls.html")
+ for theme in ("mystery","hamlet","opera"):
+  check(f'[data-theme="{theme}"]' in css,f"包含 {theme} 主题")
+ check('data-theme-choice' not in controls and all(x in controls for x in ('data-tone-choice="dark"','data-tone-choice="light"')),"sidebar only exposes the black-white background control")
+ check("prefers-reduced-motion: reduce" in css,"尊重减少动态效果设置")
+ check("@media(max-width:760px)" in css and ".theatre-nav>div>a:after" in css and ".theatre-page .mode-pill{flex:1 1 100%}" in css,"移动端压缩导航并将长模式选项改为单列")
+ check("localStorage" in js and "theatre-theme" in js,"主题选择保存到本地")
+ check("data-spotlight" in js and "requestAnimationFrame" in js,"包含 Spotlight 与 Canvas 动效运行时")
+ index=read("templates/index.html"); projects=read("templates/projects.html"); workbench=read("templates/workbench.html"); settings=read("templates/model_settings.html")
+ check(all(x in index for x in ('class="brand-logo-lockup"','class="brand-logo-mark"','class="ambient-light-field"','镜幕','STORY ATELIER')),"homepage contains the pinned custom brand lockup")
+ check(all(x in index for x in ('sample-btn','sample-film','sample-stage','温室来电','灯灭之前')),"首页保留一键填入并换成新版路演案例")
+ check('雨夜便利店' not in index and '《旧屋》' not in index,"首页不再出现旧展示剧本")
+ check((ROOT/"sample_script.txt").exists(),"主工作台示例剧本仍可用")
+ check(all(x not in index for x in ('class="home-theme-bar"','class="display-title reveal"','class="chips"','人物卡 · 角色不变脸','内置质量自检')),"legacy hero controls and capability chips are removed")
+ check(all(x in css for x in ('.brand-logo-lockup','.ambient-light-field','@keyframes ambient-light-sweep','pointer-events:none')),"brand area contains non-interactive animated light styling")
+ check(all(x in controls for x in ('data-tone-choice="dark"','data-tone-choice="light"','背景')),"theme controls include an independent black and white background switch")
+ check(all(x in js for x in ("TONE_KEY='theatre-tone'","function toneInit()","storyCycle();")),"homepage persists tone and starts the three-act rotation")
+ check('},10000)' in js and '},8000)' not in js,"each automatic story act lasts ten seconds")
+ check(all(x in index for x in ('detective-street','detective-costume','hamlet-castle','hamlet-costume','opera-garden','opera-costume','transition-motif')),"each line-art act contains richer character, setting, and transition detail")
+ check(all(x in css for x in ('10s ease-in-out','10s ease-out','story-detail','transition-motif')),"rich line-art details share the ten-second choreography")
+ check(all(x in index for x in ('poster-hero detective-hero','poster-hero hamlet-hero','poster-hero duliniang-hero','facial-features','costume-detail','hero-prop')),"three poster-style protagonists include facial, costume, and prop layers")
+ check(index.count('class="hero-eye"') >= 6 and index.count('class="hero-brow"') >= 6 and index.count('class="hero-mouth"') >= 3,"protagonist faces expose recognizable eyes, brows, and mouths")
+ check(all(x in css for x in ('.poster-hero','.hero-skin','.hero-shadow','.hero-eye','posterHeroBreath 10s','heroBlink 5s')),"filled poster characters use layered color and subtle facial animation")
+ check(all(x in css for x in ('[data-story-act="0"] .detective-hero','[data-story-act="1"] .hamlet-hero','[data-story-act="2"] .duliniang-hero')),"each protagonist animation starts only when its act becomes active")
+ check('modern-detective-style' in index and 'moustache' not in index and all(x in index for x in ('sharp-jaw','modern-hair','narrow-lapel')),"detective uses a youthful modern silhouette without an old-fashioned moustache")
+ check(all(x in index for x in ('detective-face-geometry angular-face','hamlet-face-geometry elongated-face','detective-performance-rig','hamlet-performance-rig','duliniang-performance-rig')),"detective and Hamlet use distinct face geometry and all leads expose performance rigs")
+ check('shoulder-length-curls' in index and 'renaissance-prince-profile' in index,"Hamlet has a visibly distinct long-haired Renaissance silhouette")
+ check(index.count('class="hero-left-arm"') >= 3 and index.count('class="hero-right-arm"') >= 3 and index.count('class="hero-head-rig ') >= 3,"each protagonist has independent head and arm joints")
+ check(all(x in css for x in ('detectiveObserve 10s','detectivePropRaise 10s','hamletHeadTurn 10s','hamletSkullRaise 10s','duliniangGesture 10s','duliniangSleeveDance 10s')),"each protagonist has a role-specific ten-second performance")
+ check('.detective-search,.hamlet-soliloquy,.opera-performer{display:none!important}' in css,"former line-art performers are fully removed from the stage")
+ check(all(x in css for x in ('[data-tone="dark"]','[data-tone="light"]','--mystery-figure:#fff','--hamlet-figure:#8b5cf6','--opera-figure:#d62828')),"black-white surfaces and per-act figure colors are defined")
+ check('.theatre-story-cycle{display:block;position:absolute' in css and all(x in css for x in ('.workspace-main{position:relative','.theatre-page .container{margin-top:')),"middle stage is visible and keeps the input panel toward the bottom")
+ for name,text in (("首页",index),("项目列表",projects),("工作台",workbench),("设置",settings)):
+  check("theatre-ui.css" in text and "theatre-ui.js" in text,f"{name}加载共享视觉资源")
+ check("data-theme-rotation" in index and "theatre-particles" in index,"首页包含主题轮播和粒子画布")
+ check(index.count('class="opening-word"')==4 and all(x in index for x in ('id="opening-sequence"','data-intro-skip','输入剧本','结构化分析','分镜脚本','绘图 / 视频提示词')),"首次进入包含可跳过的四步开场")
+ sidebar_path=ROOT/"templates/_desktop_sidebar.html"; sidebar=sidebar_path.read_text(encoding="utf-8") if sidebar_path.exists() else ""
+ check("desktop-shell.js" in index and "data-sidebar-toggle" in sidebar,"首页加载桌面壳并支持折叠侧栏")
+ for name,text in (("首页",index),("项目列表",projects),("工作台",workbench),("设置",settings)):
+  check("_desktop_sidebar.html" in text and "app-shell" in text and "workspace-main" in text,f"{name}使用共享桌面外壳")
+ check(all(x in sidebar for x in ('workspace-sidebar','sidebar-settings-seat','data-sidebar-toggle')),"共享侧栏包含折叠与底部设置入口")
+ check("data-spotlight" in projects,"项目卡使用聚光效果")
+ check(all(x in workbench for x in ("workbench-shell","scene-rail","scene-stage","inspector-rail","data-scene-target","data-scene-panel")),"工作台采用三栏场次结构")
+ check("model-profile-panel" in settings and "route-panel" in settings,"模型设置采用主题面板")
+ config_path=ROOT/"templates/_project_configuration.html"; config_partial=config_path.read_text(encoding="utf-8") if config_path.exists() else ""
+ check(all(x in index for x in ('project-configuration.js','data-new-project-config','name="knowledge_selection_json"','name="route_overrides_json"')),"新建项目可以预选规则与模型组合")
+ check("project-configuration.js" in workbench and "_project_configuration.html" in workbench and all(x in config_partial for x in ('data-config-drawer','data-config-trigger','data-knowledge-mode','data-route-stage','aria-live="polite"')),"工作台包含可访问的规则与模型抽屉")
+ check(all(x in workbench for x in ('shot-card-list','data-shot-edit','shot-editor-drawer','data-workbench-view','batch-progress','data-batch-scene')),"工作台包含镜头卡片、编辑抽屉和实时批量状态")
+ check(all(x in workbench for x in ('storyboard-review-panel','data-review-shot','专业审查','自动修订')) and '.storyboard-review-panel' in css,"工作台包含专业审查与修订对比面板")
+ check(all(x in workbench for x in ('review-comparison-chart','review-score-row','review-meter initial','review-meter revised','评分提升')),"工作台包含初版与修订版七维评分对比图")
+ check(all(x in css for x in ('.review-comparison-chart','.review-meter','.review-meter.initial','.review-meter.revised')),"评分对比图具有路演可读的双系列样式")
+ check(workbench.count('data-stage-name=') >= 7 and all(x in workbench for x in ('data-stage-name="专业审查"','data-stage-name="定向修订"')),"顶部生成流程明确展示审查与修订角色")
+ workbench_js=read("static/workbench-ui.js")
+ check(all(x in workbench_js for x in ('"专业审查": "专业审查"','"定向修订": "定向修订"','data-review-scene')),"运行日志识别新阶段并把审查结果归入对应场次")
+ check('data-agent-step' in workbench_js and 'rewriteTriggered' in workbench_js,"每个场次的进度条呈现专业审查与自动修订状态")
+ check(all(x in workbench for x in ('detailed-shot-timeline','continuity-issues-panel','data-prompt-provider','standard_video_prompt','keyframe_prompt','jimeng','kling')),"工作台包含详细时间轴、连续性面板与平台 Prompt 切换")
+ print("\n结论：戏剧化 UI 结构测试全部通过 ✅")
+if __name__=="__main__": main()
