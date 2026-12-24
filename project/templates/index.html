@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>剧本分析 Agent</title>
+    <style>
+        :root {
+            --ink: #22303f;
+            --ink-2: #5a6472;
+            --ink-3: #8a94a6;
+            --blue: #3498db;
+            --blue-deep: #2c3e50;
+            --green: #27ae60;
+            --orange: #e67e22;
+            --red: #c0392b;
+            --purple: #8e44ad;
+            --bg: #f2f5f9;
+            --card-shadow: 0 2px 12px rgba(30, 42, 56, 0.07);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+        }
+        /* ---------- 顶栏 ---------- */
+        .header {
+            background: linear-gradient(135deg, #243447 0%, #2c6faa 60%, #3498db 100%);
+            color: #fff;
+            padding: 34px 24px 30px;
+            text-align: center;
+        }
+        .header h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 1px; }
+        .header p { margin: 0 0 14px; opacity: 0.92; font-size: 15px; }
+        .chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .chip {
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: 5px 14px; border-radius: 999px;
+            font-size: 13px;
+        }
+        .container { max-width: 980px; margin: 26px auto 60px; padding: 0 16px; }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+        }
+        h2 {
+            color: var(--blue-deep);
+            border-left: 4px solid var(--blue);
+            padding-left: 10px;
+            font-size: 19px;
+            margin: 0 0 16px;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .h2-note { font-size: 12.5px; color: var(--ink-3); font-weight: normal; }
+        /* ---------- 输入区 ---------- */
+        .mode-group { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .mode-pill { position: relative; }
+        .mode-pill input { position: absolute; opacity: 0; }
+        .mode-pill span {
+            display: inline-block; padding: 8px 18px; border-radius: 999px;
+            border: 1.5px solid #d0d7de; color: var(--ink-2);
+            cursor: pointer; font-size: 15px; user-select: none;
+            transition: all .15s;
+        }
+        .mode-pill input:checked + span {
+            border-color: var(--blue); color: var(--blue);
+            background: #eaf4fc; font-weight: bold;
+        }
+        textarea {
+            width: 100%; height: 190px; padding: 12px 14px;
+            font-size: 15px; line-height: 1.7;
+            border: 1.5px solid #d0d7de; border-radius: 10px;
+            font-family: inherit; resize: vertical; color: var(--ink);
+        }
+        textarea:focus { outline: none; border-color: var(--blue); }
+        .input-foot {
+            display: flex; align-items: center; gap: 12px;
+            margin-top: 12px; flex-wrap: wrap;
+        }
+        .sample-btn {
+            background: #fff; color: var(--blue);
+            border: 1.5px dashed var(--blue);
+            padding: 8px 14px; border-radius: 8px;
+            font-size: 13.5px; cursor: pointer;
+        }
+        .sample-btn:hover { background: #eaf4fc; }
+        .char-count { color: var(--ink-3); font-size: 13px; margin-left: auto; }
+        button.primary {
+            background: linear-gradient(135deg, #3498db, #2c6faa);
+            color: #fff; border: none;
+            padding: 11px 34px; font-size: 16.5px;
+            border-radius: 9px; cursor: pointer;
+            box-shadow: 0 3px 8px rgba(52,152,219,0.35);
+        }
+        button.primary:hover { filter: brightness(1.07); }
+        /* ---------- 提示条 ---------- */
+        .error { color: var(--red); font-size: 15px; }
+        .warning { color: var(--orange); font-size: 15px; }
+        /* ---------- 分析总览 ---------- */
+        .genre-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+        .script-title { font-size: 22px; font-weight: bold; }
+        .genre-badge {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #fff; padding: 4px 16px; border-radius: 999px;
+            font-size: 14px; font-weight: bold; letter-spacing: 1px;
+        }
+        .meta-line { color: var(--ink-2); font-size: 14.5px; line-height: 1.9; }
+        .meta-line b { color: var(--ink); }
+        details { margin-top: 14px; }
+        summary { cursor: pointer; color: var(--blue); font-size: 14px; user-select: none; }
+        details pre {
+            background: #f6f8fa; border: 1px solid #e3e8ef; border-radius: 8px;
+            padding: 12px; font-size: 12.5px; overflow: auto; max-height: 340px;
+            font-family: Consolas, "Microsoft YaHei", monospace;
+        }
+        /* ---------- 人物卡 ---------- */
+        .char-grid {
+            display: grid; gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        }
+        .char-card {
+            border: 1px solid #e3e8ef; border-radius: 10px;
+            padding: 14px 16px; background: #fbfcfe;
+        }
+        .char-name { font-size: 17px; font-weight: bold; margin-bottom: 8px; }
+        .role-badge {
+            font-size: 12px; padding: 2px 10px; border-radius: 999px;
+            margin-left: 8px; vertical-align: 2px; color: #fff;
+        }
+        .role-主角 { background: var(--blue); }
+        .role-配角 { background: var(--green); }
+        .role-龙套 { background: var(--ink-3); }
+        .char-line { font-size: 13.5px; color: var(--ink-2); line-height: 1.75; }
+        .char-line b { color: var(--ink); font-weight: normal; }
+        /* ---------- 表格 ---------- */
+        table.data {
+            width: 100%; border-collapse: collapse; font-size: 14px;
+        }
+        table.data th {
+            background: #eef4fa; color: var(--blue-deep);
+            padding: 9px 10px; text-align: left;
+            border-bottom: 2px solid #d7e3f0; white-space: nowrap;
+        }
+        table.data td {
+            padding: 9px 10px; border-bottom: 1px solid #edf0f4;
+            line-height: 1.7; vertical-align: top;
+        }
+        table.data tr:nth-child(even) td { background: #fafbfd; }
+        /* ---------- 提示词 ---------- */
+        .prompt-item {
+            display: flex; gap: 10px; align-items: flex-start;
+            border: 1px solid #e3e8ef; border-radius: 9px;
+            padding: 11px 14px; margin-bottom: 10px; background: #fbfcfe;
+        }
+        .prompt-label {
+            flex: none; background: var(--blue-deep); color: #fff;
+            font-size: 13px; padding: 3px 11px; border-radius: 6px; margin-top: 2px;
+        }
+        .prompt-label.video { background: var(--purple); }
+        .prompt-text { flex: 1; font-size: 14px; line-height: 1.75; word-break: break-word; }
+        .copy-btn {
+            flex: none; background: #fff; border: 1px solid #d0d7de;
+            color: var(--ink-2); font-size: 13px;
+            padding: 4px 12px; border-radius: 6px; cursor: pointer; margin-top: 1px;
+        }
+        .copy-btn:hover { border-color: var(--blue); color: var(--blue); }
+        .copy-btn.ok { border-color: var(--green); color: var(--green); }
+        /* ---------- 质量自检 ---------- */
+        .qc-item { font-size: 14.5px; line-height: 2.0; }
+        .qc-summary {
+            display: inline-block; margin-top: 10px;
+            background: #eef4fa; color: var(--blue-deep);
+            font-weight: bold; font-size: 14.5px;
+            padding: 6px 18px; border-radius: 999px;
+        }
+        /* ---------- 其他 ---------- */
+        pre.plain {
+            white-space: pre-wrap; word-wrap: break-word;
+            font-family: inherit; line-height: 1.85; margin: 0; font-size: 15px;
+        }
+        .download a {
+            display: inline-block; background: var(--green); color: #fff;
+            text-decoration: none; padding: 10px 22px; border-radius: 9px; font-size: 15px;
+        }
+        .download a:hover { filter: brightness(1.08); }
+        .footer { text-align: center; color: var(--ink-3); font-size: 13px; margin-top: 8px; }
+        /* ---------- 加载遮罩 ---------- */
+        #overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(24, 33, 44, 0.55);
+            z-index: 99; align-items: center; justify-content: center;
+        }
+        .overlay-box {
+            background: #fff; border-radius: 14px; padding: 34px 46px;
+            text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+        }
+        .spinner {
+            width: 44px; height: 44px; margin: 0 auto 18px;
+            border: 4px solid #dbe6f2; border-top-color: var(--blue);
+            border-radius: 50%; animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #overlay-step { font-size: 16.5px; font-weight: bold; color: var(--ink); }
+        #overlay-sub { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎬 剧本分析 Agent</h1>
+        <p>输入剧本 → 结构化分析 → 分镜脚本 → 绘图 / 视频提示词（支持影视 / 舞台两种模式）</p>
+        <div class="chips">
+            <span class="chip">👤 人物卡 · 角色不变脸</span>
+            <span class="chip">🎭 类型 / 流派识别</span>
+            <span class="chip">📈 情节节奏曲线</span>
+            <span class="chip">🧰 道具与拍摄统筹</span>
+            <span class="chip">🎬 视频生成提示词</span>
+            <span class="chip">✅ 内置质量自检</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 输入区 -->
+        <div class="card">
+            <form method="post" id="gen-form">
+                <div class="mode-group">
+                    <label class="mode-pill">
+                        <input type="radio" name="mode" value="film" {% if mode == 'film' %}checked{% endif %}>
+                        <span>🎬 影视分镜（镜头 / 景别 / 运镜）</span>
+                    </label>
+                    <label class="mode-pill">
+                        <input type="radio" name="mode" value="stage" {% if mode == 'stage' %}checked{% endif %}>
+                        <span>🎭 舞台分镜（场次 / 调度 / 灯光）</span>
+                    </label>
+                </div>
+                <textarea name="script" id="script-input"
+                          placeholder="在这里粘贴你的剧本文本……">{{ script }}</textarea>
+                <div class="input-foot">
+                    <button type="button" class="sample-btn" data-sample="sample-film">✨ 填入影视示例《雨夜便利店》</button>
+                    <button type="button" class="sample-btn" data-sample="sample-stage">✨ 填入舞台示例《旧屋》</button>
+                    <span class="char-count" id="char-count">0 字</span>
+                    <button type="submit" class="primary">开始分析</button>
+                </div>
+            </form>
+        </div>
+
+        {% if error %}
+        <div class="card"><p class="error">❌ {{ error }}</p></div>
+        {% endif %}
+
+        {% if warning %}
+        <div class="card"><p class="warning">⚠️ {{ warning }}</p></div>
+        {% endif %}
+
+        {% if analysis_error %}
+        <div class="card"><p class="warning">ℹ️ {{ analysis_error }}</p></div>
+        {% endif %}
+
+        {% if analysis %}
+        <!-- 分析总览 -->
+        <div class="card">
+            <h2>🧠 剧本分析总览</h2>
+            <div class="genre-line">
+                <span class="script-title">《{{ analysis.get('title', '未命名') }}》</span>
+                <span class="genre-badge">{{ (analysis.get('genre') or {}).get('name', '类型未识别') }}</span>
+            </div>
+            <p class="meta-line"><b>判断依据：</b>{{ (analysis.get('genre') or {}).get('basis', '') }}</p>
+            <p class="meta-line"><b>风格建议：</b>{{ (analysis.get('genre') or {}).get('style_advice', '') }}</p>
+            {% if analysis_json %}
+            <details>
+                <summary>🔍 查看结构化分析 JSON（本项目"记忆层"的原始数据）</summary>
+                <pre>{{ analysis_json }}</pre>
+            </details>
+            {% endif %}
+        </div>
+
+        {% if analysis.get('characters') %}
+        <!-- 人物卡 -->
+        <div class="card">
+            <h2>👤 人物卡 <span class="h2-note">全片外貌基准 · 保证角色不变脸</span></h2>
+            <div class="char-grid">
+                {% for c in analysis.get('characters') %}
+                <div class="char-card">
+                    <div class="char-name">{{ c.get('name', '?') }}
+                        <span class="role-badge role-{{ c.get('role', '龙套') }}">{{ c.get('role', '') }}</span>
+                    </div>
+                    <div class="char-line">🧥 <b>外貌：</b>{{ c.get('appearance', '') }}</div>
+                    <div class="char-line">🎭 <b>性格：</b>{{ c.get('personality', '') }}</div>
+                    <div class="char-line">🔗 <b>关系：</b>{{ c.get('relationship', '无') }}</div>
+                    <div class="char-line">📈 <b>变化：</b>{{ c.get('arc', '无') }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if props_list %}
+        <!-- 道具清单 -->
+        <div class="card">
+            <h2>🧰 道具清单 <span class="h2-note">由分析层自动汇总 · 零额外成本</span></h2>
+            <table class="data">
+                <tr><th>道具</th><th>出现段落</th></tr>
+                {% for p in props_list %}
+                <tr><td>{{ p.prop }}</td><td>{{ p.scenes }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if shooting_plan %}
+        <!-- 场景统筹 -->
+        <div class="card">
+            <h2>🗓️ 场景统筹清单 <span class="h2-note">按地点汇总 · 拍摄/排练排期参考</span></h2>
+            <table class="data">
+                <tr><th>地点</th><th>时间</th><th>涉及段落</th><th>出场角色</th><th>内容要点</th></tr>
+                {% for g in shooting_plan %}
+                <tr>
+                    <td>{{ g.location }}</td>
+                    <td>{{ g.time }}</td>
+                    <td>{{ g.scenes }}</td>
+                    <td>{{ g.characters }}</td>
+                    <td>{{ g.notes }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if rhythm_svg %}
+        <!-- 节奏曲线 -->
+        <div class="card">
+            <h2>📈 情节节奏曲线（情绪强度 1–10）</h2>
+            {{ rhythm_svg | safe }}
+        </div>
+        {% endif %}
+
+        {% if analysis.get('scenes') %}
+        <!-- 场景表 -->
+        <div class="card">
+            <h2>🗂️ 场景切分表</h2>
+            <table class="data">
+                <tr><th>段落</th><th>地点</th><th>时间</th><th>出场角色</th><th>概要</th><th>道具</th><th>情绪</th><th>强度</th></tr>
+                {% for s in analysis.get('scenes') %}
+                <tr>
+                    <td>{{ s.get('scene_no', '') }}</td>
+                    <td>{{ s.get('location', '') }}</td>
+                    <td>{{ s.get('time', '') }}</td>
+                    <td>{{ (s.get('characters') or []) | join('、') }}</td>
+                    <td>{{ s.get('summary', '') }}</td>
+                    <td>{{ (s.get('props') or []) | join('、') }}</td>
+                    <td>{{ s.get('emotion_label', '') }}</td>
+                    <td>{{ s.get('emotion_score', '') }}/10</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% if storyboard_raw %}
+        <!-- 分镜脚本 -->
+        <div class="card">
+            <h2>📋 分镜脚本</h2>
+            {% if board_rows %}
+            <table class="data">
+                <tr>{% for h in board_headers %}<th>{{ h }}</th>{% endfor %}</tr>
+                {% for row in board_rows %}
+                <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <pre class="plain">{{ storyboard_raw }}</pre>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if prompts_raw %}
+        <!-- 绘图提示词 -->
+        <div class="card">
+            <h2>🎨 {{ '舞台视觉提示词' if mode == 'stage' else 'AI 绘图提示词' }} <span class="h2-note">英文 · 角色外貌已嵌入 · 一键复制</span></h2>
+            {% if prompt_items %}
+                {% for label, text in prompt_items %}
+                <div class="prompt-item">
+                    <span class="prompt-label">{{ label }}</span>
+                    <span class="prompt-text">{{ text }}</span>
+                    <button type="button" class="copy-btn">复制</button>
+                </div>
+                {% endfor %}
+            {% else %}
+            <pre class="plain">{{ prompts_raw }}</pre>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if video_items %}
+        <!-- 视频生成提示词 -->
+        <div class="card">
+            <h2>🎬 视频生成提示词 <span class="h2-note">含运镜/灯光指令 · 可直接投喂即梦 / 可灵 / Sora</span></h2>
+            {% for label, text in video_items %}
+            <div class="prompt-item">
+                <span class="prompt-label video">{{ label }}</span>
+                <span class="prompt-text">{{ text }}</span>
+                <button type="button" class="copy-btn">复制</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if quality %}
+        <!-- 质量自检 -->
+        <div class="card">
+            <h2>✅ 质量自检报告 <span class="h2-note">纯代码规则检查 · 零 API 成本</span></h2>
+            {% for level, text in quality %}
+            <div class="qc-item">
+                {% if level == 'pass' %}✅{% elif level == 'warn' %}⚠️{% else %}❌{% endif %}
+                {{ text }}
+            </div>
+            {% endfor %}
+            <span class="qc-summary">自检结论：{{ quality_summary }}</span>
+        </div>
+        {% endif %}
+
+        {% if stats %}
+        <!-- 本次运行统计 -->
+        <div class="card">
+            <h2>📊 本次运行统计 <span class="h2-note">来自调用日志 · 成本可追溯</span></h2>
+            <table class="data">
+                <tr><th>步骤</th><th>耗时</th><th>Token 消耗</th></tr>
+                {% for s in stats %}
+                <tr><td>{{ s.step }}</td><td>{{ s.seconds }} 秒</td><td>{{ s.tokens }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if download_link %}
+        <div class="card download">
+            <a href="{{ download_link }}">📥 下载完整 Markdown 报告（8 节全量结果）</a>
+        </div>
+        {% endif %}
+
+        <p class="footer">本地运行 · 由 DeepSeek 大模型驱动 · 每次结果自动存档于 output/ 目录</p>
+    </div>
+
+    <!-- 内置示例剧本（供"一键填入"按钮使用，离线可用） -->
+    <script type="text/plain" id="sample-film">《雨夜便利店》
+
+深夜十一点，大雨倾盆。街角便利店的灯箱在雨幕里晕开一团暖光。
+
+林小满推开玻璃门，收起还在滴水的伞。收银台后的店员抬头看了她一眼。
+
+"欢迎光临。"店员的声音懒懒的。
+
+林小满径直走向最后一排货架，慢慢蹲下来，目光扫过一排排牛奶。她的指尖在一块玻璃瓶上停了一下。
+
+门外，一个穿着黑雨衣的男人隔着橱窗，正一动不动地盯着她。
+
+林小满猛地抬头——窗外只剩下倾泻而下的雨。</script>
+    <script type="text/plain" id="sample-stage">《旧屋》
+
+（老宅客厅，黄昏。陈旧的八仙桌旁，父亲坐在藤椅上，手里攥着一张旧照片。）
+
+母亲端着一杯茶上场，轻轻放在桌上。
+
+父亲：（没有抬头）"她还是没回来。"
+
+母亲：（停顿）"会回来的。"
+
+（门外传来汽车声。母亲走到窗前，又缓缓退了回来。）
+
+父亲缓缓起身，走向门口，又停住了。</script>
+
+    <!-- 加载遮罩 -->
+    <div id="overlay">
+        <div class="overlay-box">
+            <div class="spinner"></div>
+            <div id="overlay-step">正在分析剧本结构……</div>
+            <div id="overlay-sub">完整流程约需 30–90 秒，请不要关闭页面</div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- 字数统计 ----------
+        var input = document.getElementById('script-input');
+        var counter = document.getElementById('char-count');
+        function updateCount() { counter.textContent = input.value.length + ' 字'; }
+        input.addEventListener('input', updateCount);
+        updateCount();
+
+        // ---------- 一键填入示例 ----------
+        document.querySelectorAll('.sample-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var sample = document.getElementById(btn.dataset.sample);
+                if (sample) { input.value = sample.textContent.trim(); updateCount(); }
+            });
+        });
+
+        // ---------- 提交时显示加载动画（轮播步骤提示） ----------
+        var steps = [
+            '① 正在结构化分析剧本（人物 / 场景 / 类型 / 道具）……',
+            '② 正在生成分镜脚本……',
+            '③ 正在生成绘图与视频提示词……',
+            '④ 正在做质量自检，快好了……'
+        ];
+        document.getElementById('gen-form').addEventListener('submit', function () {
+            if (input.value.trim() === '') { return; }  // 空输入交给后端提示
+            document.getElementById('overlay').style.display = 'flex';
+            var i = 0, stepEl = document.getElementById('overlay-step');
+            setInterval(function () {
+                i = Math.min(i + 1, steps.length - 1);
+                stepEl.textContent = steps[i];
+            }, 6000);
+        });
+
+        // ---------- 提示词一键复制 ----------
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var text = btn.parentElement.querySelector('.prompt-text').textContent;
+                function done() {
+                    btn.textContent = '已复制 ✓'; btn.classList.add('ok');
+                    setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('ok'); }, 1500);
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+                } else { fallback(); }
+                function fallback() {
+                    var ta = document.createElement('textarea');
+                    ta.value = text; document.body.appendChild(ta);
+                    ta.select(); document.execCommand('copy');
+                    document.body.removeChild(ta); done();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

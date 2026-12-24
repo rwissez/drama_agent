@@ -1,0 +1,9 @@
+__pycache__/
+*.py[co]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+/project/output/
+/project/eval/output/
+/project/logs/
